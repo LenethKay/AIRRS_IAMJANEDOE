@@ -21688,7 +21688,7 @@ function AuthorityPortal({ user, activeTab, onNavigate }) {
 					lineNumber: 139,
 					columnNumber: 9
 				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "inline-flex items-center gap-1 p-1 rounded-xl bg-[#111623] border border-white/10 self-start",
+					className: "airrs-portal-tabs inline-flex items-center gap-1 p-1 rounded-xl bg-[#111623] border border-white/10 self-start",
 					children: [
 						{
 							id: "authority-dashboard",
@@ -23187,7 +23187,7 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 						role: "group",
 						"aria-label": "Filter by threat level",
-						className: "inline-flex items-center gap-1 p-1 rounded-lg bg-[#0A0D14] border border-white/10",
+						className: "airrs-threat-tabs inline-flex items-center gap-1 p-1 rounded-lg bg-[#0A0D14] border border-white/10",
 						children: [
 							{
 								id: "ALL",
@@ -23290,7 +23290,7 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 					type: "button",
 					onClick: onOpenSafetyHub,
-					className: "text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200 whitespace-nowrap shrink-0 cursor-pointer",
+					className: "airrs-feed-reminder-link text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200 whitespace-nowrap shrink-0 cursor-pointer",
 					children: "Learn about responsible reporting →"
 				}, void 0, false, {
 					fileName: _jsxFileName$12,
@@ -23980,9 +23980,9 @@ function EmergencyBanner({ onOpenHotlines }) {
 	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 		role: "region",
 		"aria-label": "Emergency notice",
-		className: "w-full bg-[#1C0B1B] border-b border-rose-500/25 px-3 sm:px-4 py-2 text-xs text-slate-200 overflow-hidden",
-		children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-			className: "max-w-6xl mx-auto flex flex-wrap items-center justify-center md:justify-between gap-x-3 gap-y-1 pl-11 pr-2 sm:pl-12 sm:pr-0 md:pl-14 text-center md:text-left",
+		className: "airrs-emergency-banner w-full bg-[#1C0B1B] border-b border-rose-500/25 px-3 sm:px-4 py-2 text-xs text-slate-200 overflow-hidden",
+		children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+			className: "airrs-emergency-desktop max-w-6xl mx-auto flex flex-wrap items-center justify-center md:justify-between gap-x-3 gap-y-1 pl-11 pr-2 sm:pl-12 sm:pr-0 md:pl-14 text-center md:text-left",
 			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 				className: "flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1",
 				children: [
@@ -24085,8 +24085,26 @@ function EmergencyBanner({ onOpenHotlines }) {
 			fileName: _jsxFileName$11,
 			lineNumber: 15,
 			columnNumber: 7
-		}, this)
-	}, void 0, false, {
+		}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+			className: "md:hidden airrs-emergency-mobile",
+			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+				className: "airrs-emergency-mobile-copy",
+				children: [
+					"Not an emergency service · Call ",
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("a", {
+						href: "tel:911",
+						className: "airrs-emergency-911-link",
+						children: "911"
+					}, void 0, false, {}, this)
+				]
+			}, void 0, true, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+				type: "button",
+				onClick: onOpenHotlines,
+				className: "airrs-emergency-mobile-hotlines",
+				children: "Hotlines"
+			}, void 0, false, {}, this)]
+		}, void 0, true, {}, this)]
+	}, void 0, true, {
 		fileName: _jsxFileName$11,
 		lineNumber: 10,
 		columnNumber: 5
@@ -24579,19 +24597,22 @@ function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack
 						className: "airrs-hero-right",
 						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 							className: "airrs-hero-logo-box",
-							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "airrs-logo-glow",
-								"aria-hidden": "true"
-							}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("img", {
-								src: "/assets/aistudio/Color_Change_Edit_2ce86a83.png",
-								alt: "I Am Jane Doe – AIRRS logo",
-								width: 3e3,
-								height: 3e3,
-								loading: "eager",
-								referrerPolicy: "no-referrer",
-								className: "airrs-logo-img"
-							}, void 0, false, {}, this)]
-						}, void 0, true, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+							children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+								className: "airrs-hero-logo-stage",
+								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "airrs-logo-glow",
+									"aria-hidden": "true"
+								}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("img", {
+									src: "/assets/aistudio/Color_Change_Edit_2ce86a83.png",
+									alt: "I Am Jane Doe – AIRRS logo",
+									width: 3e3,
+									height: 3e3,
+									loading: "eager",
+									referrerPolicy: "no-referrer",
+									className: "airrs-logo-img"
+								}, void 0, false, {}, this)]
+							}, void 0, true, {}, this)
+						}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
 							className: "airrs-hero-caption",
 							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Lock, {
 								className: "w-3.5 h-3.5 text-fuchsia-300/80 shrink-0 mt-0.5",
@@ -24749,6 +24770,17 @@ function HoverSidebar({ currentView, user, onNavigate, onOpenSubmit, onOpenLogin
 			if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
 		};
 	}, []);
+	(0, import_react.useEffect)(() => {
+		setMobileOpen(false);
+	}, [currentView, user?.role]);
+	(0, import_react.useEffect)(() => {
+		if (!mobileOpen) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") setMobileOpen(false);
+		};
+		document.addEventListener("keydown", onKeyDown);
+		return () => document.removeEventListener("keydown", onKeyDown);
+	}, [mobileOpen]);
 	const handleMouseEnter = () => {
 		if (!pointerMovedRef.current) return;
 		if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
@@ -24900,25 +24932,47 @@ function HoverSidebar({ currentView, user, onNavigate, onOpenSubmit, onOpenLogin
 		}
 	];
 	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-			type: "button",
-			onClick: () => setMobileOpen(true),
-			"aria-label": "Open navigation menu",
-			className: "md:hidden fixed top-2.5 left-3 z-40 p-2 rounded-lg bg-[#261130] border border-white/15 text-slate-100 hover:bg-[#3a1647] cursor-pointer",
-			children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Menu, { className: "w-5 h-5" }, void 0, false, {
+		/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("header", {
+			className: "md:hidden airrs-mobile-header",
+			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+				type: "button",
+				onClick: () => setMobileOpen(true),
+				"aria-label": "Open navigation menu",
+				"aria-expanded": mobileOpen,
+				className: "airrs-mobile-menu-btn",
+				children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Menu, {
+					className: "w-5 h-5",
+					"aria-hidden": "true"
+				}, void 0, false, {
+					fileName: _jsxFileName$8,
+					lineNumber: 163,
+					columnNumber: 9
+				}, this)
+			}, void 0, false, {
 				fileName: _jsxFileName$8,
-				lineNumber: 163,
-				columnNumber: 9
-			}, this)
-		}, void 0, false, {
-			fileName: _jsxFileName$8,
-			lineNumber: 157,
-			columnNumber: 7
-		}, this),
+				lineNumber: 157,
+				columnNumber: 7
+			}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+				type: "button",
+				onClick: () => onNavigate(user?.role === UserRole.AUTHORITY ? "authority-dashboard" : user?.role === UserRole.ADMIN ? "admin-dashboard" : "feed"),
+				"aria-label": "I Am Jane Doe Home",
+				className: "airrs-mobile-brand",
+				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(JaneDoeEmblem, { className: "w-8 h-8 shrink-0" }, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+					className: "airrs-mobile-brand-text",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+						className: "airrs-mobile-brand-sub",
+						children: "AIRRS"
+					}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+						className: "airrs-mobile-brand-title",
+						children: "I AM JANE DOE"
+					}, void 0, false, {}, this)]
+				}, void 0, true, {}, this)]
+			}, void 0, true, {}, this)]
+		}, void 0, true, {}, this),
 		mobileOpen ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 			className: "md:hidden fixed inset-0 z-50 flex",
 			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "fixed inset-0 bg-black/70",
+				className: "fixed inset-0 bg-black/75",
 				onClick: () => setMobileOpen(false),
 				"aria-hidden": "true"
 			}, void 0, false, {
@@ -24927,7 +24981,7 @@ function HoverSidebar({ currentView, user, onNavigate, onOpenSubmit, onOpenLogin
 				columnNumber: 11
 			}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("aside", {
 				"aria-label": "Mobile navigation",
-				className: "relative w-72 max-w-[85vw] h-full airrs-sidebar-bg border-r border-white/10 p-5 flex flex-col justify-between z-10",
+				className: "airrs-mobile-drawer relative w-72 max-w-[85vw] h-full airrs-sidebar-bg border-r border-white/10 p-5 flex flex-col justify-between z-10",
 				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [
 					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 						className: "flex items-center justify-between mb-6",
@@ -26288,6 +26342,8 @@ function LoginModal({ open, onClose, onAuthenticated }) {
 var _jsxFileName$4 = "/app/applet/src/SafetyHubView.tsx";
 function SafetyHubView({ initialTab = "tips" }) {
 	const [activeTab, setActiveTab] = (0, import_react.useState)(initialTab);
+	const [tipFilter, setTipFilter] = (0, import_react.useState)("All");
+	const [expandedRights, setExpandedRights] = (0, import_react.useState)({});
 	const [tips, setTips] = (0, import_react.useState)([]);
 	const [hotlines, setHotlines] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
@@ -26306,7 +26362,8 @@ function SafetyHubView({ initialTab = "tips" }) {
 			id: "tips",
 			label: "Safety Tips",
 			icon: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ShieldCheck, {
-				className: "w-4 h-4",
+				className: "sh-icon-16",
+				strokeWidth: 1.75,
 				"aria-hidden": "true"
 			}, void 0, false, {
 				fileName: _jsxFileName$4,
@@ -26318,7 +26375,8 @@ function SafetyHubView({ initialTab = "tips" }) {
 			id: "after-incident",
 			label: "After an Incident",
 			icon: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(HeartHandshake, {
-				className: "w-4 h-4",
+				className: "sh-icon-16",
+				strokeWidth: 1.75,
 				"aria-hidden": "true"
 			}, void 0, false, {
 				fileName: _jsxFileName$4,
@@ -26330,7 +26388,8 @@ function SafetyHubView({ initialTab = "tips" }) {
 			id: "rights",
 			label: "Know Your Rights",
 			icon: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Scale, {
-				className: "w-4 h-4",
+				className: "sh-icon-16",
+				strokeWidth: 1.75,
 				"aria-hidden": "true"
 			}, void 0, false, {
 				fileName: _jsxFileName$4,
@@ -26342,7 +26401,8 @@ function SafetyHubView({ initialTab = "tips" }) {
 			id: "myths-facts",
 			label: "Myths & Facts",
 			icon: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(BookOpen, {
-				className: "w-4 h-4",
+				className: "sh-icon-16",
+				strokeWidth: 1.75,
 				"aria-hidden": "true"
 			}, void 0, false, {
 				fileName: _jsxFileName$4,
@@ -26354,7 +26414,8 @@ function SafetyHubView({ initialTab = "tips" }) {
 			id: "hotlines",
 			label: "Support & Hotlines",
 			icon: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(PhoneCall, {
-				className: "w-4 h-4",
+				className: "sh-icon-16",
+				strokeWidth: 1.75,
 				"aria-hidden": "true"
 			}, void 0, false, {
 				fileName: _jsxFileName$4,
@@ -26363,46 +26424,250 @@ function SafetyHubView({ initialTab = "tips" }) {
 			}, this)
 		}
 	];
-	const filteredTips = tips.filter((t) => t.section === activeTab);
-	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
-		className: "px-6 py-10 max-w-5xl mx-auto space-y-8",
+	const sectionTips = tips.filter((t) => t.section === activeTab);
+	const tipSituations = [
+		"All",
+		...Array.from(new Set(tips.filter((t) => t.section === "tips").map((t) => t.situation).filter(Boolean)))
+	];
+	const visibleTips = activeTab === "tips" && tipFilter !== "All" ? sectionTips.filter((t) => t.situation === tipFilter) : sectionTips;
+	const nationalIds = [
+		"hotline-911",
+		"hotline-pnp-177",
+		"hotline-aleng-pulis"
+	];
+	const nationalHotlines = hotlines.filter((h) => nationalIds.includes(h.id));
+	const localHotlines = hotlines.filter((h) => !nationalIds.includes(h.id));
+	const hotline911 = hotlines.find((h) => h.id === "hotline-911");
+	const toTelHref = (raw) => `tel:${String(raw || "").split("loc.")[0].replace(/[^0-9+]/g, "")}`;
+	const renderNumberParts = (raw) => {
+		const str = String(raw || "");
+		const locIdx = str.indexOf(" loc. ");
+		if (locIdx === -1) {
+			return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+				className: "sh-number-main",
+				children: str
+			}, void 0, false, {}, this);
+		}
+		return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, {
+			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+				className: "sh-number-main",
+				children: str.slice(0, locIdx)
+			}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+				className: "sh-number-ext",
+				children: str.slice(locIdx + 1)
+			}, void 0, false, {}, this)]
+		}, void 0, true, {}, this);
+	};
+	const renderTipIcon = (situation) => {
+		if (situation === "Commuting") return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(MapPin, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		if (situation === "Online") return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Lock, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		if (situation === "Being Followed") return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(TriangleAlert, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ShieldCheck, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+	};
+	const renderStepIcon = (idx) => {
+		if (idx === 0) return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Shield, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		if (idx === 1) return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(BookOpen, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(HeartHandshake, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+	};
+	const renderRightIcon = (idx) => {
+		if (idx === 0) return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Scale, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		if (idx === 1) return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ShieldCheck, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Lock, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+	};
+	const renderHotlineIcon = (id) => {
+		if (id === "hotline-911") return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(CircleAlert, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		if (id === "hotline-bsu-security") return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Shield, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		if (id === "hotline-gad") return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(HeartHandshake, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		if (id === "hotline-vaw") return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(MapPin, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+		return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(PhoneCall, {
+			className: "sh-icon-20",
+			strokeWidth: 1.75,
+			"aria-hidden": "true"
+		}, void 0, false, {}, this);
+	};
+	const renderHotlineCard = (h) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("article", {
+		className: "sh-card sh-card--hotline",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h1", {
-				className: "font-display text-3xl font-bold text-white",
-				children: "Safety Hub"
-			}, void 0, false, {
-				fileName: _jsxFileName$4,
-				lineNumber: 47,
-				columnNumber: 9
-			}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-				className: "text-sm text-slate-400 mt-1",
-				children: "Supportive options, legal rights under the Safe Spaces Act (RA 11313), and verified response hotlines."
-			}, void 0, false, {
-				fileName: _jsxFileName$4,
-				lineNumber: 48,
-				columnNumber: 9
-			}, this)] }, void 0, true, {
-				fileName: _jsxFileName$4,
-				lineNumber: 46,
-				columnNumber: 7
-			}, this),
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "sh-card-head",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: h.id === "hotline-911" ? "sh-icon-chip sh-icon-chip--danger" : "sh-icon-chip",
+						children: renderHotlineIcon(h.id)
+					}, void 0, false, {}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+						className: h.id === "hotline-911" ? "sh-tag sh-tag--danger" : "sh-tag",
+						children: h.scope
+					}, void 0, false, {}, this)
+				]
+			}, void 0, true, {}, this),
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "sh-card-copy",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
+						className: "sh-card-title",
+						children: h.name
+					}, void 0, false, {}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+						className: "sh-card-body",
+						children: h.description
+					}, void 0, false, {}, this)
+				]
+			}, void 0, true, {}, this),
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "sh-hotline-footer",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("a", {
+						href: toTelHref(h.number),
+						className: "sh-number-pill",
+						children: renderNumberParts(h.number)
+					}, void 0, false, {}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+						className: "sh-avail-badge",
+						children: h.availability
+					}, void 0, false, {}, this)
+				]
+			}, void 0, true, {}, this)
+		]
+	}, h.id, true, {}, this);
+	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
+		className: "sh-page",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("header", {
+				className: "sh-header",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "sh-header-copy",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h1", {
+								className: "sh-title",
+								children: "Safety Hub"
+							}, void 0, false, {
+								fileName: _jsxFileName$4,
+								lineNumber: 47,
+								columnNumber: 9
+							}, this),
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+								className: "sh-subtitle",
+								children: "Supportive options, legal rights under the Safe Spaces Act (RA 11313), and verified response hotlines."
+							}, void 0, false, {
+								fileName: _jsxFileName$4,
+								lineNumber: 48,
+								columnNumber: 9
+							}, this)
+						]
+					}, void 0, true, {
+						fileName: _jsxFileName$4,
+						lineNumber: 46,
+						columnNumber: 7
+					}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "sh-header-emergency",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+								className: "sh-header-emergency-left",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "sh-icon-chip sh-icon-chip--danger",
+										children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(PhoneCall, {
+											className: "sh-icon-20",
+											strokeWidth: 1.75,
+											"aria-hidden": "true"
+										}, void 0, false, {}, this)
+									}, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "sh-header-emergency-label",
+										children: "In immediate danger?"
+									}, void 0, false, {}, this)
+								]
+							}, void 0, true, {}, this),
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("a", {
+								href: "tel:911",
+								className: "sh-btn sh-btn-emergency",
+								children: "Call 911"
+							}, void 0, false, {}, this)
+						]
+					}, void 0, true, {}, this)
+				]
+			}, void 0, true, {}, this),
 			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 				role: "tablist",
 				"aria-label": "Safety Hub sections",
-				className: "flex flex-wrap gap-1.5 p-1.5 rounded-xl bg-[#111623] border border-white/10",
+				className: "sh-tablist",
 				children: tabs.map((tab) => {
 					const active = activeTab === tab.id;
 					return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 						role: "tab",
+						id: `sh-tab-${tab.id}`,
+						"aria-controls": `sh-panel-${tab.id}`,
 						"aria-selected": active,
 						type: "button",
 						onClick: () => setActiveTab(tab.id),
-						className: `inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${active ? "bg-fuchsia-600 text-white" : "text-slate-300 hover:text-white hover:bg-white/6"}`,
-						children: [tab.icon, /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: tab.label }, void 0, false, {
-							fileName: _jsxFileName$4,
-							lineNumber: 76,
-							columnNumber: 15
-						}, this)]
+						className: active ? "sh-tab sh-tab--active" : "sh-tab",
+						children: [
+							tab.icon,
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: tab.label }, void 0, false, {
+								fileName: _jsxFileName$4,
+								lineNumber: 76,
+								columnNumber: 15
+							}, this)
+						]
 					}, tab.id, true, {
 						fileName: _jsxFileName$4,
 						lineNumber: 63,
@@ -26414,188 +26679,440 @@ function SafetyHubView({ initialTab = "tips" }) {
 				lineNumber: 55,
 				columnNumber: 7
 			}, this),
-			loading ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "space-y-4",
-				children: [
-					1,
-					2,
-					3
-				].map((i) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { className: "airrs-surface rounded-xl h-24 animate-pulse" }, i, false, {
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				role: "tabpanel",
+				id: `sh-panel-${activeTab}`,
+				"aria-labelledby": `sh-tab-${activeTab}`,
+				className: "sh-panel",
+				children: loading ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "space-y-4",
+					children: [
+						1,
+						2,
+						3
+					].map((i) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { className: "airrs-surface rounded-xl h-24 animate-pulse" }, i, false, {
+						fileName: _jsxFileName$4,
+						lineNumber: 85,
+						columnNumber: 13
+					}, this))
+				}, void 0, false, {
 					fileName: _jsxFileName$4,
-					lineNumber: 85,
-					columnNumber: 13
-				}, this))
-			}, void 0, false, {
-				fileName: _jsxFileName$4,
-				lineNumber: 83,
-				columnNumber: 9
-			}, this) : activeTab === "hotlines" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "grid grid-cols-1 md:grid-cols-2 gap-4",
-				children: hotlines.map((h) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "airrs-surface rounded-xl p-5 space-y-2",
+					lineNumber: 83,
+					columnNumber: 9
+				}, this) : activeTab === "hotlines" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, {
+					children: [
+						hotline911 ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "sh-emergency-strip",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "sh-emergency-strip-left",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+											className: "sh-icon-chip sh-icon-chip--danger",
+											children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(PhoneCall, {
+												className: "sh-icon-20",
+												strokeWidth: 1.75,
+												"aria-hidden": "true"
+											}, void 0, false, {}, this)
+										}, void 0, false, {}, this),
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+											className: "min-w-0",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+													className: "sh-card-title sh-card-title--auto",
+													children: hotline911.name
+												}, void 0, false, {}, this),
+												/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+													className: "sh-card-body",
+													children: hotline911.description
+												}, void 0, false, {}, this)
+											]
+										}, void 0, true, {}, this)
+									]
+								}, void 0, true, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "sh-emergency-strip-right",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+											className: "sh-emergency-911",
+											children: hotline911.number
+										}, void 0, false, {}, this),
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("a", {
+											href: toTelHref(hotline911.number),
+											className: "sh-btn sh-btn-emergency",
+											children: "Call 911"
+										}, void 0, false, {}, this)
+									]
+								}, void 0, true, {}, this)
+							]
+						}, void 0, true, {}, this) : null,
+						nationalHotlines.length > 0 ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
+							className: "sh-section",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+									className: "sh-group-label",
+									children: "National & Police Hotlines"
+								}, void 0, false, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "sh-grid-3",
+									children: nationalHotlines.map((h) => renderHotlineCard(h))
+								}, void 0, false, {}, this)
+							]
+						}, void 0, true, {}, this) : null,
+						localHotlines.length > 0 ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
+							className: "sh-section",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+									className: "sh-group-label",
+									children: "Campus & Barangay Support"
+								}, void 0, false, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "sh-grid-3",
+									children: localHotlines.map((h) => renderHotlineCard(h))
+								}, void 0, false, {}, this)
+							]
+						}, void 0, true, {}, this) : null
+					]
+				}, void 0, true, {}, this) : activeTab === "myths-facts" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "sh-myth-grid",
+					children: sectionTips.map((item) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("article", {
+						className: "sh-myth-card",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+								className: "sh-card-title sh-card-title--auto",
+								children: item.title
+							}, void 0, false, {
+								fileName: _jsxFileName$4,
+								lineNumber: 109,
+								columnNumber: 15
+							}, this),
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+								className: "sh-myth-pair",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "sh-myth-block",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+												className: "sh-block-head",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+														className: "sh-icon-chip sh-icon-chip--danger",
+														children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(X, {
+															className: "sh-icon-20",
+															strokeWidth: 1.75,
+															"aria-hidden": "true"
+														}, void 0, false, {}, this)
+													}, void 0, false, {}, this),
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+														className: "sh-tag sh-tag--danger",
+														children: "Myth"
+													}, void 0, false, {
+														fileName: _jsxFileName$4,
+														lineNumber: 112,
+														columnNumber: 19
+													}, this)
+												]
+											}, void 0, true, {}, this),
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+												className: "sh-card-body",
+												children: item.myth
+											}, void 0, false, {
+												fileName: _jsxFileName$4,
+												lineNumber: 115,
+												columnNumber: 19
+											}, this)
+										]
+									}, void 0, true, {
+										fileName: _jsxFileName$4,
+										lineNumber: 111,
+										columnNumber: 17
+									}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "sh-fact-block",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+												className: "sh-block-head",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+														className: "sh-icon-chip sh-icon-chip--success",
+														children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Check, {
+															className: "sh-icon-20",
+															strokeWidth: 1.75,
+															"aria-hidden": "true"
+														}, void 0, false, {}, this)
+													}, void 0, false, {}, this),
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+														className: "sh-tag sh-tag--success",
+														children: "Fact"
+													}, void 0, false, {
+														fileName: _jsxFileName$4,
+														lineNumber: 118,
+														columnNumber: 19
+													}, this)
+												]
+											}, void 0, true, {}, this),
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+												className: "sh-card-body",
+												children: item.fact
+											}, void 0, false, {
+												fileName: _jsxFileName$4,
+												lineNumber: 121,
+												columnNumber: 19
+											}, this)
+										]
+									}, void 0, true, {
+										fileName: _jsxFileName$4,
+										lineNumber: 117,
+										columnNumber: 17
+									}, this)
+								]
+							}, void 0, true, {
+								fileName: _jsxFileName$4,
+								lineNumber: 110,
+								columnNumber: 15
+							}, this)
+						]
+					}, item.tipId, true, {
+						fileName: _jsxFileName$4,
+						lineNumber: 108,
+						columnNumber: 13
+					}, this))
+				}, void 0, false, {
+					fileName: _jsxFileName$4,
+					lineNumber: 106,
+					columnNumber: 9
+				}, this) : activeTab === "after-incident" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "sh-after-layout",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("ol", {
+							className: "sh-stepper",
+							children: sectionTips.map((tip, idx) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", {
+								className: "sh-step-row",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "sh-step-rail",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+											className: "sh-step-circle",
+											children: idx + 1
+										}, void 0, false, {}, this)
+									}, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("article", {
+										className: "sh-step-card",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+												className: "sh-card-head",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+														className: "sh-icon-chip",
+														children: renderStepIcon(idx)
+													}, void 0, false, {}, this),
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+														className: "sh-tag",
+														children: `Step 0${idx + 1}`
+													}, void 0, false, {}, this)
+												]
+											}, void 0, true, {}, this),
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+												className: "sh-card-title sh-card-title--auto",
+												children: tip.title
+											}, void 0, false, {}, this),
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+												className: "sh-card-body",
+												children: tip.text
+											}, void 0, false, {}, this)
+										]
+									}, void 0, true, {}, this)
+								]
+							}, tip.tipId, true, {}, this))
+						}, void 0, false, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("aside", {
+							className: "sh-sticky-helper",
+							"aria-label": "Where can I report?",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "sh-card-head",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+											className: "sh-icon-chip",
+											children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(MapPin, {
+												className: "sh-icon-20",
+												strokeWidth: 1.75,
+												"aria-hidden": "true"
+											}, void 0, false, {}, this)
+										}, void 0, false, {}, this),
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+											className: "sh-card-title sh-card-title--auto",
+											children: "Where can I report?"
+										}, void 0, false, {}, this)
+									]
+								}, void 0, true, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "sh-report-list",
+									children: hotlines.filter((h) => h.id !== "hotline-911").slice(0, 4).map((h) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "sh-report-item",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+												className: "sh-report-item-top",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+														className: "sh-report-item-name",
+														children: h.name
+													}, void 0, false, {}, this),
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("a", {
+														href: toTelHref(h.number),
+														className: "sh-number-pill",
+														children: renderNumberParts(h.number)
+													}, void 0, false, {}, this)
+												]
+											}, void 0, true, {}, this),
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+												className: "sh-report-item-meta",
+												children: [
+													h.scope,
+													" · ",
+													h.availability
+												]
+											}, void 0, true, {}, this)
+										]
+									}, h.id, true, {}, this))
+								}, void 0, false, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									onClick: () => setActiveTab("hotlines"),
+									className: "sh-btn sh-btn-secondary",
+									children: [
+										"Support & Hotlines",
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ArrowRight, {
+											className: "sh-icon-16",
+											strokeWidth: 1.75,
+											"aria-hidden": "true"
+										}, void 0, false, {}, this)
+									]
+								}, void 0, true, {}, this)
+							]
+						}, void 0, true, {}, this)
+					]
+				}, void 0, true, {}, this) : activeTab === "rights" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "sh-accordion-grid",
+					children: sectionTips.map((item, idx) => {
+						const isOpen = !!expandedRights[item.tipId];
+						return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("article", {
+							className: isOpen ? "sh-accordion-item sh-accordion-item--open" : "sh-accordion-item",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									"aria-expanded": isOpen,
+									onClick: () => setExpandedRights((prev) => ({
+										...prev,
+										[item.tipId]: !prev[item.tipId]
+									})),
+									className: "sh-accordion-trigger",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+											className: "sh-accordion-left",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+													className: "sh-icon-chip",
+													children: renderRightIcon(idx)
+												}, void 0, false, {}, this),
+												/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+													className: "sh-accordion-title",
+													children: item.title
+												}, void 0, false, {}, this)
+											]
+										}, void 0, true, {}, this),
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ChevronDown, {
+											className: "sh-accordion-chevron",
+											strokeWidth: 1.75,
+											"aria-hidden": "true"
+										}, void 0, false, {}, this)
+									]
+								}, void 0, true, {}, this),
+								isOpen ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "sh-accordion-body",
+									children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+										className: "sh-card-body",
+										children: item.text
+									}, void 0, false, {}, this)
+								}, void 0, false, {}, this) : null
+							]
+						}, item.tipId, true, {}, this);
+					})
+				}, void 0, false, {}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, {
 					children: [
 						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-							className: "flex items-start justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
-								className: "font-display text-base font-bold text-white",
-								children: h.name
-							}, void 0, false, {
+							className: "sh-filter-row",
+							role: "group",
+							"aria-label": "Filter safety tips by situation",
+							children: tipSituations.map((situation) => {
+								const selected = tipFilter === situation;
+								return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									"aria-pressed": selected,
+									onClick: () => setTipFilter(situation),
+									className: selected ? "sh-filter-chip sh-filter-chip--active" : "sh-filter-chip",
+									children: situation
+								}, situation, false, {}, this);
+							})
+						}, void 0, false, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "sh-grid-3",
+							children: visibleTips.map((tip) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("article", {
+								className: "sh-card",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "sh-card-head",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+												className: "sh-icon-chip",
+												children: renderTipIcon(tip.situation)
+											}, void 0, false, {}, this),
+											tip.situation ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+												className: "sh-tag",
+												children: tip.situation
+											}, void 0, false, {
+												fileName: _jsxFileName$4,
+												lineNumber: 132,
+												columnNumber: 17
+											}, this) : null
+										]
+									}, void 0, true, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "sh-card-copy",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+												className: "sh-card-title",
+												children: tip.title
+											}, void 0, false, {
+												fileName: _jsxFileName$4,
+												lineNumber: 134,
+												columnNumber: 15
+											}, this),
+											/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+												className: "sh-card-body",
+												children: tip.text
+											}, void 0, false, {
+												fileName: _jsxFileName$4,
+												lineNumber: 135,
+												columnNumber: 15
+											}, this)
+										]
+									}, void 0, true, {}, this)
+								]
+							}, tip.tipId, true, {
 								fileName: _jsxFileName$4,
-								lineNumber: 93,
-								columnNumber: 17
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-								className: "font-mono text-sm font-bold text-rose-300 tabular-nums whitespace-nowrap",
-								children: h.number
-							}, void 0, false, {
-								fileName: _jsxFileName$4,
-								lineNumber: 94,
-								columnNumber: 17
-							}, this)]
-						}, void 0, true, {
-							fileName: _jsxFileName$4,
-							lineNumber: 92,
-							columnNumber: 15
-						}, this),
-						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-xs text-fuchsia-300 font-medium",
-							children: [
-								h.scope,
-								" · ",
-								h.availability
-							]
-						}, void 0, true, {
-							fileName: _jsxFileName$4,
-							lineNumber: 98,
-							columnNumber: 15
-						}, this),
-						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-xs text-slate-300 leading-relaxed",
-							children: h.description
+								lineNumber: 130,
+								columnNumber: 13
+							}, this))
 						}, void 0, false, {
 							fileName: _jsxFileName$4,
-							lineNumber: 101,
-							columnNumber: 15
+							lineNumber: 128,
+							columnNumber: 9
 						}, this)
 					]
-				}, h.id, true, {
-					fileName: _jsxFileName$4,
-					lineNumber: 91,
-					columnNumber: 13
-				}, this))
-			}, void 0, false, {
-				fileName: _jsxFileName$4,
-				lineNumber: 89,
-				columnNumber: 9
-			}, this) : activeTab === "myths-facts" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "space-y-4",
-				children: filteredTips.map((item) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "airrs-surface rounded-xl p-5 sm:p-6 space-y-3",
-					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
-						className: "font-display text-lg font-bold text-white",
-						children: item.title
-					}, void 0, false, {
-						fileName: _jsxFileName$4,
-						lineNumber: 109,
-						columnNumber: 15
-					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "grid grid-cols-1 md:grid-cols-2 gap-4",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-							className: "rounded-lg bg-rose-950/30 border border-rose-500/25 p-4",
-							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-								className: "text-xs font-semibold uppercase tracking-wider text-rose-300 mb-1",
-								children: "Myth"
-							}, void 0, false, {
-								fileName: _jsxFileName$4,
-								lineNumber: 112,
-								columnNumber: 19
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-								className: "text-sm text-slate-200 leading-relaxed",
-								children: item.myth
-							}, void 0, false, {
-								fileName: _jsxFileName$4,
-								lineNumber: 115,
-								columnNumber: 19
-							}, this)]
-						}, void 0, true, {
-							fileName: _jsxFileName$4,
-							lineNumber: 111,
-							columnNumber: 17
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-							className: "rounded-lg bg-emerald-950/30 border border-emerald-500/25 p-4",
-							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-								className: "text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-1",
-								children: "Fact"
-							}, void 0, false, {
-								fileName: _jsxFileName$4,
-								lineNumber: 118,
-								columnNumber: 19
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-								className: "text-sm text-slate-200 leading-relaxed",
-								children: item.fact
-							}, void 0, false, {
-								fileName: _jsxFileName$4,
-								lineNumber: 121,
-								columnNumber: 19
-							}, this)]
-						}, void 0, true, {
-							fileName: _jsxFileName$4,
-							lineNumber: 117,
-							columnNumber: 17
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$4,
-						lineNumber: 110,
-						columnNumber: 15
-					}, this)]
-				}, item.tipId, true, {
-					fileName: _jsxFileName$4,
-					lineNumber: 108,
-					columnNumber: 13
-				}, this))
-			}, void 0, false, {
-				fileName: _jsxFileName$4,
-				lineNumber: 106,
-				columnNumber: 9
-			}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "grid grid-cols-1 md:grid-cols-2 gap-4",
-				children: filteredTips.map((tip) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "airrs-surface rounded-xl p-5 space-y-2",
-					children: [
-						tip.situation ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-xs font-semibold text-fuchsia-300",
-							children: tip.situation
-						}, void 0, false, {
-							fileName: _jsxFileName$4,
-							lineNumber: 132,
-							columnNumber: 17
-						}, this) : null,
-						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
-							className: "font-display text-base font-bold text-white",
-							children: tip.title
-						}, void 0, false, {
-							fileName: _jsxFileName$4,
-							lineNumber: 134,
-							columnNumber: 15
-						}, this),
-						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-sm text-slate-300 leading-relaxed",
-							children: tip.text
-						}, void 0, false, {
-							fileName: _jsxFileName$4,
-							lineNumber: 135,
-							columnNumber: 15
-						}, this)
-					]
-				}, tip.tipId, true, {
-					fileName: _jsxFileName$4,
-					lineNumber: 130,
-					columnNumber: 13
-				}, this))
-			}, void 0, false, {
-				fileName: _jsxFileName$4,
-				lineNumber: 128,
-				columnNumber: 9
-			}, this)
+				}, void 0, true, {}, this)
+			}, void 0, false, {}, this)
 		]
 	}, void 0, true, {
 		fileName: _jsxFileName$4,
@@ -27083,17 +27600,17 @@ function PrivacyProceduresModal({ open, onClose }) {
 			e.stopPropagation();
 			if (e.target === e.currentTarget) onClose();
 		},
-		className: "fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4",
+		className: "airrs-sheet-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4",
 		children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 			ref: dialogRef,
 			tabIndex: -1,
 			onClick: (e) => e.stopPropagation(),
-			className: "w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-[#131524] border border-fuchsia-400/35 shadow-2xl overflow-hidden focus:outline-none",
+			className: "airrs-sheet-dialog w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-[#131524] border border-fuchsia-400/35 shadow-2xl overflow-hidden focus:outline-none",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "sticky top-0 z-10 shrink-0 flex items-center justify-between px-6 py-4 bg-[#22102E] border-b border-white/10",
+					className: "airrs-sheet-header sticky top-0 z-10 shrink-0 flex items-center justify-between px-6 py-4 bg-[#22102E] border-b border-white/10",
 					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "flex items-center gap-2.5",
+						className: "flex items-center gap-2.5 min-w-0",
 						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ShieldCheck, {
 							className: "w-5 h-5 text-fuchsia-300 shrink-0",
 							"aria-hidden": "true"
@@ -27107,12 +27624,12 @@ function PrivacyProceduresModal({ open, onClose }) {
 						type: "button",
 						onClick: onClose,
 						"aria-label": "Close AIRRS – Privacy and Report Review Procedure",
-						className: "p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer",
+						className: "p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer shrink-0",
 						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(X, { className: "w-4 h-4" }, void 0, false, {}, this)
 					}, void 0, false, {}, this)]
 				}, void 0, true, {}, this),
 				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "flex-1 min-h-0 overflow-y-auto p-6 space-y-5 text-xs text-slate-300 leading-relaxed",
+					className: "airrs-sheet-body flex-1 min-h-0 overflow-y-auto p-6 space-y-5 text-xs text-slate-300 leading-relaxed",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
 							className: "text-sm text-slate-200 leading-relaxed",
@@ -27219,7 +27736,7 @@ function PrivacyProceduresModal({ open, onClose }) {
 					]
 				}, void 0, true, {}, this),
 				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "shrink-0 flex justify-end px-6 py-4 bg-[#131524] border-t border-white/10",
+					className: "airrs-sheet-footer shrink-0 flex justify-end px-6 py-4 bg-[#131524] border-t border-white/10",
 					children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 						type: "button",
 						onClick: onClose,
@@ -27227,6 +27744,133 @@ function PrivacyProceduresModal({ open, onClose }) {
 						children: "Close"
 					}, void 0, false, {}, this)
 				}, void 0, false, {}, this)
+			]
+		}, void 0, true, {}, this)
+	}, void 0, false, {}, this);
+}
+function LogoutConfirmModal({ open, onCancel, onConfirm }) {
+	const dialogRef = (0, import_react.useRef)(null);
+	const cancelBtnRef = (0, import_react.useRef)(null);
+	const previousFocusRef = (0, import_react.useRef)(null);
+	const [submitting, setSubmitting] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		if (!open) {
+			setSubmitting(false);
+			return;
+		}
+		previousFocusRef.current = document.activeElement;
+		const focusTarget = cancelBtnRef.current || dialogRef.current;
+		if (focusTarget && typeof focusTarget.focus === "function") {
+			focusTarget.focus();
+		}
+		const getFocusable = () => {
+			if (!dialogRef.current) return [];
+			return Array.from(dialogRef.current.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+		};
+		const handleKeyDown = (e) => {
+			if (e.key === "Escape") {
+				e.preventDefault();
+				e.stopPropagation();
+				if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+				onCancel();
+				return;
+			}
+			if (e.key === "Tab") {
+				const focusable = getFocusable();
+				if (focusable.length === 0) {
+					e.preventDefault();
+					return;
+				}
+				const first = focusable[0];
+				const last = focusable[focusable.length - 1];
+				const active = document.activeElement;
+				if (!dialogRef.current?.contains(active)) {
+					e.preventDefault();
+					first.focus();
+					return;
+				}
+				if (e.shiftKey) {
+					if (active === first || active === dialogRef.current) {
+						e.preventDefault();
+						last.focus();
+					}
+				} else if (active === last) {
+					e.preventDefault();
+					first.focus();
+				}
+			}
+		};
+		document.addEventListener("keydown", handleKeyDown, true);
+		return () => {
+			document.removeEventListener("keydown", handleKeyDown, true);
+			const prev = previousFocusRef.current;
+			if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+				prev.focus();
+			}
+		};
+	}, [open, onCancel]);
+	if (!open) return null;
+	const handleConfirmClick = async () => {
+		if (submitting) return;
+		setSubmitting(true);
+		try {
+			await onConfirm();
+		} finally {
+			setSubmitting(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "logout-modal-heading",
+		"aria-describedby": "logout-modal-desc",
+		onClick: (e) => {
+			e.stopPropagation();
+			if (e.target === e.currentTarget) onCancel();
+		},
+		className: "fixed inset-0 z-[60] flex items-center justify-center p-4 airrs-logout-backdrop",
+		children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+			ref: dialogRef,
+			tabIndex: -1,
+			onClick: (e) => e.stopPropagation(),
+			className: "airrs-logout-card w-full max-w-sm rounded-2xl bg-[#131524] border border-fuchsia-400/25 shadow-2xl p-6 text-center space-y-5 focus:outline-none",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "w-12 h-12 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/30 flex items-center justify-center mx-auto",
+					children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(LogOut, {
+						className: "w-6 h-6 text-fuchsia-300",
+						"aria-hidden": "true"
+					}, void 0, false, {}, this)
+				}, void 0, false, {}, this),
+				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "space-y-2",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
+						id: "logout-modal-heading",
+						className: "font-display text-lg font-bold text-white",
+						children: "Log out of AIRRS?"
+					}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+						id: "logout-modal-desc",
+						className: "text-sm text-slate-300 leading-relaxed",
+						children: "You will be signed out of your authority account and returned to the public view."
+					}, void 0, false, {}, this)]
+				}, void 0, true, {}, this),
+				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "flex items-center gap-3 pt-1",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+						ref: cancelBtnRef,
+						type: "button",
+						disabled: submitting,
+						onClick: onCancel,
+						className: "flex-1 py-2.5 px-4 rounded-lg bg-white/8 hover:bg-white/12 border border-white/12 text-sm font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer disabled:opacity-50",
+						children: "Cancel"
+					}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+						type: "button",
+						disabled: submitting,
+						onClick: handleConfirmClick,
+						className: "flex-1 py-2.5 px-4 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-sm font-semibold text-white transition-colors cursor-pointer disabled:opacity-50",
+						children: submitting ? "Logging out..." : "Log out"
+					}, void 0, false, {}, this)]
+				}, void 0, true, {}, this)
 			]
 		}, void 0, true, {}, this)
 	}, void 0, false, {}, this);
@@ -27358,12 +28002,14 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 			role: "dialog",
 			"aria-modal": "true",
 			"aria-labelledby": "submit-report-heading",
-			className: "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overflow-y-auto",
+			className: "airrs-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overflow-y-auto",
 			children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "w-full max-w-2xl rounded-2xl bg-[#131524] border border-fuchsia-400/25 shadow-2xl overflow-hidden my-auto",
+				className: "airrs-sheet-dialog w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-[#131524] border border-fuchsia-400/25 shadow-2xl overflow-hidden my-auto",
 				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "flex items-center justify-between px-6 py-4 bg-[#22102E] border-b border-white/10",
-					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+					className: "airrs-sheet-header shrink-0 flex items-center justify-between px-6 py-4 bg-[#22102E] border-b border-white/10",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
 						id: "submit-report-heading",
 						className: "font-display text-lg font-bold text-white",
 						children: "Submit a Report"
@@ -27386,7 +28032,7 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 						type: "button",
 						onClick: handleResetAndClose,
 						"aria-label": "Close report submission dialog",
-						className: "p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer",
+						className: "p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer shrink-0",
 						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(X, { className: "w-5 h-5" }, void 0, false, {
 							fileName: _jsxFileName$3,
 							lineNumber: 244,
@@ -27403,8 +28049,10 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 					columnNumber: 9
 				}, this), step === "form" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("form", {
 					onSubmit: handleReviewClick,
-					className: "p-6 space-y-5 max-h-[82vh] overflow-y-auto",
-					children: [
+					className: "airrs-sheet-form flex-1 min-h-0 flex flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "airrs-sheet-body flex-1 min-h-0 overflow-y-auto p-6 space-y-5",
+						children: [
 						error ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 							role: "alert",
 							className: "flex items-start gap-2.5 rounded-lg bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200",
@@ -27757,7 +28405,7 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 									className: "rounded-xl bg-[#0C0F18] border border-white/10 p-4 space-y-2",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-											className: "flex items-center justify-between gap-2",
+											className: "flex flex-wrap items-center justify-between gap-2",
 											children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
 												className: "text-xs font-semibold text-slate-200 flex items-center gap-1.5",
 												children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(FileUp, {
@@ -27911,8 +28559,9 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 							lineNumber: 331,
 							columnNumber: 13
 						}, this),
+						] }, void 0, true, {}, this),
 						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-							className: "flex items-center justify-end gap-3 pt-2",
+							className: "airrs-sheet-footer shrink-0 flex items-center justify-end gap-3 px-6 py-4 bg-[#131524] border-t border-white/10",
 							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 								type: "button",
 								onClick: handleResetAndClose,
@@ -27949,8 +28598,10 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 					lineNumber: 249,
 					columnNumber: 11
 				}, this) : step === "confirm" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "p-6 sm:p-8 space-y-6",
-					children: [
+					className: "airrs-sheet-form flex-1 min-h-0 flex flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "airrs-sheet-body flex-1 min-h-0 overflow-y-auto p-6 sm:p-8 space-y-6",
+						children: [
 						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 							className: "space-y-2",
 							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
@@ -27988,14 +28639,14 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 									className: "flex justify-between gap-4",
 									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-slate-400",
+										className: "text-slate-400 shrink-0",
 										children: "Type & Category"
 									}, void 0, false, {
 										fileName: _jsxFileName$3,
 										lineNumber: 529,
 										columnNumber: 17
 									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-white font-medium",
+										className: "text-white font-medium text-right min-w-0 airrs-confirm-val",
 										children: [
 											reportType === ReportType.INCIDENT ? "Incident" : "Hazard",
 											" · ",
@@ -28014,14 +28665,14 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 									className: "flex justify-between gap-4",
 									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-slate-400",
+										className: "text-slate-400 shrink-0",
 										children: "Location"
 									}, void 0, false, {
 										fileName: _jsxFileName$3,
 										lineNumber: 535,
 										columnNumber: 17
 									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-white font-medium",
+										className: "text-white font-medium text-right min-w-0 airrs-confirm-val",
 										children: location
 									}, void 0, false, {
 										fileName: _jsxFileName$3,
@@ -28036,10 +28687,10 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 									className: "flex justify-between gap-4",
 									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-slate-400",
+										className: "text-slate-400 shrink-0",
 										children: "Date & Time"
 									}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-white font-medium font-mono tabular-nums",
+										className: "text-white font-medium font-mono tabular-nums text-right min-w-0 airrs-confirm-val",
 										children: [
 											incidentDate,
 											" · ",
@@ -28050,14 +28701,14 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 									className: "flex justify-between gap-4",
 									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-slate-400",
+										className: "text-slate-400 shrink-0",
 										children: "Title"
 									}, void 0, false, {
 										fileName: _jsxFileName$3,
 										lineNumber: 539,
 										columnNumber: 17
 									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "text-white font-medium truncate max-w-xs",
+										className: "text-white font-medium truncate max-w-xs airrs-confirm-val",
 										children: title
 									}, void 0, false, {
 										fileName: _jsxFileName$3,
@@ -28074,43 +28725,45 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 							fileName: _jsxFileName$3,
 							lineNumber: 527,
 							columnNumber: 13
-						}, this),
-						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-							className: "flex flex-wrap items-center justify-end gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-								type: "button",
-								onClick: () => setStep("form"),
-								disabled: submitting,
-								className: "px-4 py-2.5 rounded-lg bg-white/8 hover:bg-white/12 text-xs font-medium text-slate-200 cursor-pointer",
-								children: "Go Back and Review"
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 545,
-								columnNumber: 15
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-								type: "button",
-								onClick: handleConfirmSubmit,
-								disabled: submitting,
-								className: "px-5 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50",
-								children: submitting ? "Submitting..." : "Confirm & Submit Report"
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 553,
-								columnNumber: 15
-							}, this)]
-						}, void 0, true, {
-							fileName: _jsxFileName$3,
-							lineNumber: 544,
-							columnNumber: 13
 						}, this)
-					]
+					] }, void 0, true, {}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "airrs-sheet-footer shrink-0 flex flex-wrap items-center justify-end gap-3 px-6 py-4 bg-[#131524] border-t border-white/10",
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+							type: "button",
+							onClick: () => setStep("form"),
+							disabled: submitting,
+							className: "px-4 py-2.5 rounded-lg bg-white/8 hover:bg-white/12 text-xs font-medium text-slate-200 cursor-pointer",
+							children: "Go Back and Review"
+						}, void 0, false, {
+							fileName: _jsxFileName$3,
+							lineNumber: 545,
+							columnNumber: 15
+						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+							type: "button",
+							onClick: handleConfirmSubmit,
+							disabled: submitting,
+							className: "px-5 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50",
+							children: submitting ? "Submitting..." : "Confirm & Submit Report"
+						}, void 0, false, {
+							fileName: _jsxFileName$3,
+							lineNumber: 553,
+							columnNumber: 15
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName$3,
+						lineNumber: 544,
+						columnNumber: 13
+					}, this)]
 				}, void 0, true, {
 					fileName: _jsxFileName$3,
 					lineNumber: 515,
 					columnNumber: 11
 				}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "p-6 sm:p-8 text-center space-y-5",
-					children: [
+					className: "airrs-sheet-form flex-1 min-h-0 flex flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "airrs-sheet-body flex-1 min-h-0 overflow-y-auto p-6 sm:p-8 text-center space-y-5",
+						children: [
 						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 							className: "w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto",
 							children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(CircleCheck, {
@@ -28225,8 +28878,11 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 							fileName: _jsxFileName$3,
 							lineNumber: 606,
 							columnNumber: 13
-						}, this),
-						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+						}, this)
+					] }, void 0, true, {}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "airrs-sheet-footer shrink-0 flex justify-center px-6 py-4 bg-[#131524] border-t border-white/10",
+						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 							type: "button",
 							onClick: handleResetAndClose,
 							className: "px-6 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-sm font-semibold text-white cursor-pointer",
@@ -28236,7 +28892,7 @@ function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
 							lineNumber: 612,
 							columnNumber: 13
 						}, this)
-					]
+					}, void 0, false, {}, this)]
 				}, void 0, true, {
 					fileName: _jsxFileName$3,
 					lineNumber: 564,
@@ -28623,7 +29279,7 @@ function TrackReportView({ initialCode = "" }) {
 						lineNumber: 198,
 						columnNumber: 13
 					}, this), insights ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "grid grid-cols-3 gap-3 text-center",
+						className: "airrs-track-summary grid grid-cols-3 gap-3 text-center",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 								className: "rounded-lg bg-[#0A0D14] border border-white/8 p-3",
@@ -28795,8 +29451,11 @@ function App() {
 	const [submitModalOpen, setSubmitModalOpen] = (0, import_react.useState)(false);
 	const [proceduresOpen, setProceduresOpen] = (0, import_react.useState)(false);
 	const [loginModalOpen, setLoginModalOpen] = (0, import_react.useState)(false);
+	const [logoutConfirmOpen, setLogoutConfirmOpen] = (0, import_react.useState)(false);
 	const handleOpenProcedures = (0, import_react.useCallback)(() => setProceduresOpen(true), []);
 	const handleCloseProcedures = (0, import_react.useCallback)(() => setProceduresOpen(false), []);
+	const handleRequestLogout = (0, import_react.useCallback)(() => setLogoutConfirmOpen(true), []);
+	const handleCancelLogout = (0, import_react.useCallback)(() => setLogoutConfirmOpen(false), []);
 	const [reports, setReports] = (0, import_react.useState)([]);
 	const [feedLoading, setFeedLoading] = (0, import_react.useState)(true);
 	const [feedError, setFeedError] = (0, import_react.useState)(null);
@@ -28854,8 +29513,13 @@ function App() {
 	};
 	const handleLogout = async () => {
 		await api.logout().catch(() => {});
+		setLogoutConfirmOpen(false);
 		setUser(null);
 		setCurrentView("feed");
+		window.scrollTo({
+			top: 0,
+			behavior: "smooth"
+		});
 	};
 	const handleOpenSafetySection = (section) => {
 		setSafetyHubTab(section);
@@ -28869,11 +29533,6 @@ function App() {
 	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 		className: "min-h-screen bg-[#090C14] text-slate-100 flex flex-col",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(EmergencyBanner, { onOpenHotlines: () => handleOpenSafetySection("hotlines") }, void 0, false, {
-				fileName: _jsxFileName$1,
-				lineNumber: 113,
-				columnNumber: 7
-			}, this),
 			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(HoverSidebar, {
 				currentView,
 				user,
@@ -28886,10 +29545,15 @@ function App() {
 				},
 				onOpenSubmit: () => setSubmitModalOpen(true),
 				onOpenLogin: () => setLoginModalOpen(true),
-				onLogout: handleLogout
+				onLogout: handleRequestLogout
 			}, void 0, false, {
 				fileName: _jsxFileName$1,
 				lineNumber: 116,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(EmergencyBanner, { onOpenHotlines: () => handleOpenSafetySection("hotlines") }, void 0, false, {
+				fileName: _jsxFileName$1,
+				lineNumber: 113,
 				columnNumber: 7
 			}, this),
 			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("main", {
@@ -29008,6 +29672,11 @@ function App() {
 			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(PrivacyProceduresModal, {
 				open: proceduresOpen,
 				onClose: handleCloseProcedures
+			}, void 0, false, {}, this),
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(LogoutConfirmModal, {
+				open: logoutConfirmOpen,
+				onCancel: handleCancelLogout,
+				onConfirm: handleLogout
 			}, void 0, false, {}, this)
 		]
 	}, void 0, true, {
