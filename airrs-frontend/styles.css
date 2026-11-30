@@ -3203,5 +3203,24 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   }
 }
 
+.min-w-9 {
+  min-width: calc(var(--spacing) * 9);
+}
+
+.select-none {
+  user-select: none;
+}
+
+.disabled\:opacity-40:disabled {
+  opacity: 0.4;
+}
+
+@media (hover: hover) {
+  .hover\:bg-white\/8:hover {
+    background-color: color-mix(in oklab, var(--color-white) 8%, transparent);
+  }
+}
+
+
 
 
