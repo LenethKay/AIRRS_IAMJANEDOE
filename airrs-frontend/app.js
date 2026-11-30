@@ -22415,6 +22415,43 @@ var FLAG_REASONS = [
 	"Spam or unrelated content",
 	"Duplicate report already addressed"
 ];
+var FEED_PAGE_SIZE = 6;
+function getPaginationItems(currentPage, totalPages) {
+	if (totalPages <= 7) {
+		return Array.from({ length: totalPages }, (_, idx) => idx + 1);
+	}
+	if (currentPage <= 4) {
+		return [
+			1,
+			2,
+			3,
+			4,
+			5,
+			"ellipsis-right",
+			totalPages
+		];
+	}
+	if (currentPage >= totalPages - 3) {
+		return [
+			1,
+			"ellipsis-left",
+			totalPages - 4,
+			totalPages - 3,
+			totalPages - 2,
+			totalPages - 1,
+			totalPages
+		];
+	}
+	return [
+		1,
+		"ellipsis-left",
+		currentPage - 1,
+		currentPage,
+		currentPage + 1,
+		"ellipsis-right",
+		totalPages
+	];
+}
 function CommunityFeed({ reports, loading, error, search, threatFilter, categoryFilter, locationFilter, sortOrder, onSearchChange, onThreatFilterChange, onCategoryFilterChange, onLocationFilterChange, onSortOrderChange, onHeard, onFlag, onOpenSubmit, onOpenSafetyHub }) {
 	const [expandedExplainId, setExpandedExplainId] = (0, import_react.useState)(null);
 	const [flagTarget, setFlagTarget] = (0, import_react.useState)(null);
@@ -22422,7 +22459,33 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 	const [customFlagReason, setCustomFlagReason] = (0, import_react.useState)("");
 	const [flagSubmitting, setFlagSubmitting] = (0, import_react.useState)(false);
 	const [flagNotice, setFlagNotice] = (0, import_react.useState)(null);
+	const [currentPage, setCurrentPage] = (0, import_react.useState)(1);
+	(0, import_react.useEffect)(() => {
+		setCurrentPage(1);
+	}, [
+		search,
+		threatFilter,
+		categoryFilter,
+		locationFilter,
+		sortOrder
+	]);
 	const allCategories = Array.from(/* @__PURE__ */ new Set([...INCIDENT_CATEGORIES, ...HAZARD_CATEGORIES]));
+	const totalReports = reports.length;
+	const totalPages = Math.max(1, Math.ceil(totalReports / FEED_PAGE_SIZE));
+	const safePage = Math.min(Math.max(1, currentPage), totalPages);
+	const startIdx = (safePage - 1) * FEED_PAGE_SIZE;
+	const endIdx = Math.min(startIdx + FEED_PAGE_SIZE, totalReports);
+	const paginatedReports = reports.slice(startIdx, endIdx);
+	const paginationItems = getPaginationItems(safePage, totalPages);
+	const handlePageChange = (nextPage) => {
+		const clamped = Math.min(Math.max(1, nextPage), totalPages);
+		if (clamped === safePage) return;
+		setCurrentPage(clamped);
+		document.getElementById("community-feed")?.scrollIntoView({
+			behavior: "smooth",
+			block: "start"
+		});
+	};
 	const handleConfirmFlag = async (e) => {
 		e.preventDefault();
 		if (!flagTarget) return;
@@ -22716,18 +22779,27 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 						columnNumber: 11
 					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
 						className: "text-xs text-slate-400 tabular-nums",
-						children: [
+						children: totalReports === 0 ? "Showing 0 reports" : [
 							"Showing ",
 							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
 								className: "text-slate-200 font-semibold",
-								children: reports.length
+								children: [
+									startIdx + 1,
+									"–",
+									endIdx
+								]
+							}, void 0, true, {}, this),
+							" of ",
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+								className: "text-slate-200 font-semibold",
+								children: totalReports
 							}, void 0, false, {
 								fileName: _jsxFileName$12,
 								lineNumber: 225,
 								columnNumber: 21
 							}, this),
 							" ",
-							reports.length === 1 ? "report" : "reports"
+							totalReports === 1 ? "report" : "reports"
 						]
 					}, void 0, true, {
 						fileName: _jsxFileName$12,
@@ -22879,10 +22951,11 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 				fileName: _jsxFileName$12,
 				lineNumber: 284,
 				columnNumber: 9
-			}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "space-y-4",
-				"data-testid": "community-feed-list",
-				children: reports.map((report) => {
+			}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, {
+				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "space-y-4",
+					"data-testid": "community-feed-list",
+					children: paginatedReports.map((report) => {
 					const isExpanded = expandedExplainId === report.reportId;
 					return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("article", {
 						className: "airrs-surface rounded-xl p-5 sm:p-6 transition-colors hover:border-white/16",
@@ -23212,7 +23285,76 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 				fileName: _jsxFileName$12,
 				lineNumber: 306,
 				columnNumber: 9
-			}, this),
+			}, this), totalPages > 1 ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+					className: "text-xs text-slate-400 tabular-nums",
+					children: [
+						"Showing ",
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+							className: "text-slate-200 font-semibold",
+							children: [
+								startIdx + 1,
+								"–",
+								endIdx
+							]
+						}, void 0, true, {}, this),
+						" of ",
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+							className: "text-slate-200 font-semibold",
+							children: totalReports
+						}, void 0, false, {}, this),
+						" ",
+						totalReports === 1 ? "report" : "reports"
+					]
+				}, void 0, true, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("nav", {
+					"aria-label": "Community feed pagination",
+					className: "flex flex-wrap items-center justify-center gap-1.5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+							type: "button",
+							disabled: safePage <= 1,
+							onClick: () => handlePageChange(safePage - 1),
+							"aria-label": "Previous page",
+							className: "inline-flex items-center gap-1 h-9 px-3 rounded-lg bg-[#0A0D14] border border-white/10 text-xs font-medium text-slate-200 hover:text-white hover:border-fuchsia-400/40 hover:bg-white/8 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+								"aria-hidden": "true",
+								children: "‹"
+							}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Previous" }, void 0, false, {}, this)]
+						}, void 0, true, {}, this),
+						paginationItems.map((item) => {
+							if (typeof item !== "number") {
+								return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+									"aria-hidden": "true",
+									className: "px-1.5 text-xs text-slate-500 select-none",
+									children: "…"
+								}, item, false, {}, this);
+							}
+							const isActive = item === safePage;
+							return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+								type: "button",
+								onClick: () => handlePageChange(item),
+								"aria-label": `Page ${item}`,
+								"aria-current": isActive ? "page" : void 0,
+								className: `min-w-9 h-9 px-2.5 rounded-lg text-xs font-semibold tabular-nums border transition-colors cursor-pointer ${isActive ? "bg-fuchsia-600 border-fuchsia-400 text-white" : "bg-[#0A0D14] border-white/10 text-slate-300 hover:text-white hover:border-fuchsia-400/40 hover:bg-white/8"}`,
+								children: item
+							}, item, false, {}, this);
+						}),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+							type: "button",
+							disabled: safePage >= totalPages,
+							onClick: () => handlePageChange(safePage + 1),
+							"aria-label": "Next page",
+							className: "inline-flex items-center gap-1 h-9 px-3 rounded-lg bg-[#0A0D14] border border-white/10 text-xs font-medium text-slate-200 hover:text-white hover:border-fuchsia-400/40 hover:bg-white/8 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Next" }, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+								"aria-hidden": "true",
+								children: "›"
+							}, void 0, false, {}, this)]
+						}, void 0, true, {}, this)
+					]
+				}, void 0, true, {}, this)]
+			}, void 0, true, {}, this) : null]
+			}, void 0, true, {}, this),
 			flagTarget ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 				role: "dialog",
 				"aria-modal": "true",
