@@ -3221,6 +3221,206 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   }
 }
 
+/* Phase 5: Hotspot Analytics, Charts, and Heatmap Grid */
+.min-w-0 {
+  min-width: 0;
+}
+
+.z-20 {
+  z-index: 20;
+}
+
+.gap-5 {
+  gap: calc(var(--spacing) * 5);
+}
+
+@media (min-width: 64rem) {
+  .lg\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.airrs-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .airrs-analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.airrs-analytics-wide {
+  grid-column: 1 / -1;
+}
+
+.airrs-heat-wrap {
+  overflow-x: auto;
+  padding-top: 0.25rem;
+  padding-bottom: 0.5rem;
+}
+
+.airrs-heat-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 5px;
+  font-size: 0.75rem;
+}
+
+.airrs-heat-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  background-color: #111623;
+  box-shadow: 6px 0 12px -4px rgba(7, 9, 16, 0.9);
+}
+
+.airrs-heat-cell {
+  position: relative;
+  min-width: 84px;
+  height: 40px;
+  border-radius: 0.5rem;
+  text-align: center;
+  vertical-align: middle;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  cursor: default;
+}
+
+.airrs-heat-cell:hover,
+.airrs-heat-cell:focus-within {
+  transform: translateY(-1px);
+  border-color: rgba(240, 171, 252, 0.72);
+  z-index: 25;
+}
+
+.airrs-heat-0 {
+  background-color: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #475569;
+}
+
+.airrs-heat-1 {
+  background-color: rgba(107, 33, 168, 0.36);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  color: #e9d5ff;
+  font-weight: 600;
+}
+
+.airrs-heat-2 {
+  background-color: rgba(147, 51, 234, 0.54);
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  color: #f5f3ff;
+  font-weight: 600;
+}
+
+.airrs-heat-3 {
+  background-color: rgba(192, 38, 211, 0.7);
+  border: 1px solid rgba(232, 121, 249, 0.55);
+  color: #fdf4ff;
+  font-weight: 700;
+}
+
+.airrs-heat-4 {
+  background-color: rgba(217, 70, 239, 0.84);
+  border: 1px solid rgba(244, 114, 182, 0.72);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(217, 70, 239, 0.25);
+}
+
+.airrs-heat-5 {
+  background: linear-gradient(135deg, #d946ef, #ec4899);
+  border: 1px solid rgba(251, 207, 232, 0.82);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 0 16px rgba(236, 72, 153, 0.36);
+}
+
+.airrs-heat-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 0.25rem;
+}
+
+.airrs-heat-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border-radius: 0.5rem;
+  background-color: #090c14;
+  border: 1px solid rgba(232, 121, 249, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+  z-index: 40;
+}
+
+.airrs-heat-cell[data-tip-pos="bottom"] .airrs-heat-tip {
+  bottom: auto;
+  top: calc(100% + 7px);
+}
+
+.airrs-heat-cell:hover .airrs-heat-tip,
+.airrs-heat-cell:focus-within .airrs-heat-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.airrs-chart-card {
+  background: #111623;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.airrs-dot-zero {
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.45;
+}
+
+.h-2\.5 {
+  height: calc(var(--spacing) * 2.5);
+}
+
+.w-40 {
+  width: calc(var(--spacing) * 40);
+}
+
+.h-40 {
+  height: calc(var(--spacing) * 40);
+}
+
+.pl-2 {
+  padding-left: calc(var(--spacing) * 2);
+}
+
+.pr-2 {
+  padding-right: calc(var(--spacing) * 2);
+}
+
+@media (min-width: 40rem) {
+  .sm\:p-5 {
+    padding: calc(var(--spacing) * 5);
+  }
+}
+
+
 
 
 
