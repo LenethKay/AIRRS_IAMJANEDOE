@@ -19503,6 +19503,14 @@ var BrowserAirrsEngine = class {
 		return {
 			clusters: this.patternAnalyzer.detectClusters(visible),
 			hotspotMatrix: this.patternAnalyzer.buildHotspotMatrix(visible),
+			reportItems: visible.map((r) => ({
+				reportId: r.getId(),
+				type: r.getType(),
+				category: r.getCategory(),
+				location: r.getLocation(),
+				threatLevel: r.getThreatLevel(),
+				createdAt: r.getCreatedAt()
+			})),
 			statusSummary: {
 				received: visible.filter((r) => r.getStatus() === ReportStatus.RECEIVED).length,
 				underReview: visible.filter((r) => r.getStatus() === ReportStatus.UNDER_REVIEW).length,
@@ -21010,6 +21018,550 @@ function AdminPortal({ activeTab, onNavigate }) {
 		columnNumber: 5
 	}, this);
 }
+// src/HotspotAnalyticsPanel.tsx
+function getHeatCellClass(count, maxCell) {
+	if (count <= 0) return "airrs-heat-0";
+	const ratio = maxCell <= 1 ? 1 : count / maxCell;
+	if (ratio <= 0.25) return "airrs-heat-1";
+	if (ratio <= 0.5) return "airrs-heat-2";
+	if (ratio <= 0.75) return "airrs-heat-3";
+	if (ratio < 1) return "airrs-heat-4";
+	return "airrs-heat-5";
+}
+function toLocalDayKey(dateObj) {
+	const y = dateObj.getFullYear();
+	const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+	const d = String(dateObj.getDate()).padStart(2, "0");
+	return `${y}-${m}-${d}`;
+}
+function formatShortChartDate(dateObj) {
+	return dateObj.toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric"
+	});
+}
+var DONUT_PALETTE = [
+	"#ec4899",
+	"#d946ef",
+	"#a855f7",
+	"#8b5cf6",
+	"#c084fc",
+	"#f472b6",
+	"#7e22ce"
+];
+function HotspotAnalyticsPanel({ insights, title = "Hotspot Matrix (Place × Category)", subtitle = "Aggregated distribution of active reports across campus and barangay zones." }) {
+	const h = import_react.createElement;
+	const uid = (0, import_react.useId)().replace(/:/g, "");
+	const [typeFilter, setTypeFilter] = (0, import_react.useState)("ALL");
+	const [hoveredDay, setHoveredDay] = (0, import_react.useState)(null);
+	const [hoveredSlice, setHoveredSlice] = (0, import_react.useState)(null);
+	const allItems = (0, import_react.useMemo)(() => {
+		if (Array.isArray(insights?.reportItems)) return insights.reportItems;
+		const hm = insights?.hotspotMatrix;
+		if (!hm) return [];
+		const fallback = [];
+		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+		hm.locations.forEach((loc, rIdx) => {
+			hm.categories.forEach((cat, cIdx) => {
+				const count = hm.matrix[rIdx]?.[cIdx] ?? 0;
+				const isIncident = INCIDENT_CATEGORIES.includes(cat);
+				for (let i = 0; i < count; i++) fallback.push({
+					reportId: `fb-${rIdx}-${cIdx}-${i}`,
+					type: isIncident ? ReportType.INCIDENT : ReportType.HAZARD,
+					category: cat,
+					location: loc,
+					threatLevel: ThreatLevel.LOW,
+					createdAt: nowIso
+				});
+			});
+		});
+		return fallback;
+	}, [insights]);
+	const filteredItems = (0, import_react.useMemo)(() => {
+		if (typeFilter === "ALL") return allItems;
+		return allItems.filter((item) => item.type === typeFilter);
+	}, [allItems, typeFilter]);
+	const analytics = (0, import_react.useMemo)(() => {
+		const locCounts = /* @__PURE__ */ new Map();
+		const catCounts = /* @__PURE__ */ new Map();
+		const level3Locations = /* @__PURE__ */ new Set();
+		const cellCounts = /* @__PURE__ */ new Map();
+		for (const item of filteredItems) {
+			locCounts.set(item.location, (locCounts.get(item.location) ?? 0) + 1);
+			catCounts.set(item.category, (catCounts.get(item.category) ?? 0) + 1);
+			if (Number(item.threatLevel) === ThreatLevel.HIGH) level3Locations.add(item.location);
+			const key = `${item.location}||${item.category}`;
+			cellCounts.set(key, (cellCounts.get(key) ?? 0) + 1);
+		}
+		const locationsSorted = Array.from(locCounts.entries()).map(([name, count]) => ({
+			name,
+			count
+		})).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+		const categoriesSorted = Array.from(catCounts.entries()).map(([name, count]) => ({
+			name,
+			count
+		})).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+		const maxCell = Math.max(1, ...Array.from(cellCounts.values()));
+		const donutItems = [];
+		if (categoriesSorted.length <= 6) {
+			categoriesSorted.forEach((c, idx) => donutItems.push({
+				name: c.name,
+				count: c.count,
+				color: DONUT_PALETTE[idx % DONUT_PALETTE.length]
+			}));
+		} else {
+			categoriesSorted.slice(0, 5).forEach((c, idx) => donutItems.push({
+				name: c.name,
+				count: c.count,
+				color: DONUT_PALETTE[idx % DONUT_PALETTE.length]
+			}));
+			const restCount = categoriesSorted.slice(5).reduce((sum, c) => sum + c.count, 0);
+			donutItems.push({
+				name: "Other Categories",
+				count: restCount,
+				color: DONUT_PALETTE[5]
+			});
+		}
+		const dayBuckets = [];
+		const dayMap = /* @__PURE__ */ new Map();
+		const today = /* @__PURE__ */ new Date();
+		today.setHours(0, 0, 0, 0);
+		for (let offset = 29; offset >= 0; offset--) {
+			const d = new Date(today.getTime() - offset * 864e5);
+			const key = toLocalDayKey(d);
+			const entry = {
+				key,
+				label: formatShortChartDate(d),
+				count: 0
+			};
+			dayBuckets.push(entry);
+			dayMap.set(key, entry);
+		}
+		for (const item of filteredItems) {
+			const parsed = new Date(item.createdAt);
+			if (Number.isNaN(parsed.getTime())) continue;
+			const key = toLocalDayKey(parsed);
+			const bucket = dayMap.get(key);
+			if (bucket) bucket.count += 1;
+		}
+		return {
+			total: filteredItems.length,
+			topLocation: locationsSorted[0] ?? null,
+			topCategory: categoriesSorted[0] ?? null,
+			level3AreasCount: level3Locations.size,
+			locationsSorted,
+			categoriesSorted,
+			cellCounts,
+			maxCell,
+			donutItems,
+			dayBuckets
+		};
+	}, [filteredItems]);
+	const filterOptions = [
+		{
+			id: "ALL",
+			label: "All",
+			count: allItems.length
+		},
+		{
+			id: ReportType.INCIDENT,
+			label: "Incident",
+			count: allItems.filter((r) => r.type === ReportType.INCIDENT).length
+		},
+		{
+			id: ReportType.HAZARD,
+			label: "Hazard",
+			count: allItems.filter((r) => r.type === ReportType.HAZARD).length
+		}
+	];
+	const barGradId = `airrs-bar-${uid}`;
+	const areaGradId = `airrs-area-${uid}`;
+	const topBarLocations = analytics.locationsSorted.slice(0, 7);
+	const maxBarCount = Math.max(1, ...topBarLocations.map((l) => l.count));
+	const donutRadius = 60;
+	const donutCircumference = 2 * Math.PI * donutRadius;
+	let cumulativeLen = 0;
+	const donutSegments = analytics.donutItems.map((seg) => {
+		const ratio = analytics.total > 0 ? seg.count / analytics.total : 0;
+		const segLen = ratio * donutCircumference;
+		const dashOffset = -cumulativeLen;
+		cumulativeLen += segLen;
+		return {
+			...seg,
+			pct: analytics.total > 0 ? Math.round(ratio * 100) : 0,
+			segLen,
+			dashOffset
+		};
+	});
+	const chartW = 680;
+	const chartH = 190;
+	const padL = 34;
+	const padR = 16;
+	const padT = 16;
+	const padB = 28;
+	const plotW = chartW - padL - padR;
+	const plotH = chartH - padT - padB;
+	const rawMaxDay = Math.max(1, ...analytics.dayBuckets.map((d) => d.count));
+	const maxDayCount = rawMaxDay % 2 === 0 ? rawMaxDay : rawMaxDay + 1;
+	const dayPoints = analytics.dayBuckets.map((bucket, idx) => {
+		const x = padL + (analytics.dayBuckets.length > 1 ? idx / (analytics.dayBuckets.length - 1) * plotW : plotW / 2);
+		const y = padT + plotH - bucket.count / maxDayCount * plotH;
+		return {
+			...bucket,
+			idx,
+			x,
+			y
+		};
+	});
+	const linePath = dayPoints.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ");
+	const areaPath = dayPoints.length > 0 ? `${linePath} L ${dayPoints[dayPoints.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${dayPoints[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z` : "";
+	const yTicks = [0, Math.round(maxDayCount / 2), maxDayCount];
+	const xTickIndices = [0, 7, 14, 21, 29];
+	return h("div", {
+		className: "space-y-6"
+	}, h("div", {
+		className: "flex flex-wrap items-center justify-between gap-4"
+	}, h("div", null, h("h2", {
+		className: "font-display text-lg font-bold text-white flex items-center gap-2"
+	}, h(ChartColumn, {
+		className: "w-5 h-5 text-fuchsia-300",
+		"aria-hidden": "true"
+	}), h("span", null, title)), subtitle ? h("p", {
+		className: "text-xs text-slate-400 mt-0.5"
+	}, subtitle) : null), h("div", {
+		className: "inline-flex flex-wrap items-center gap-1.5",
+		role: "group",
+		"aria-label": "Filter hotspot analytics by report type"
+	}, filterOptions.map((opt) => {
+		const isActive = typeFilter === opt.id;
+		return h("button", {
+			key: opt.id,
+			type: "button",
+			"aria-pressed": isActive,
+			onClick: () => {
+				setTypeFilter(opt.id);
+				setHoveredDay(null);
+				setHoveredSlice(null);
+			},
+			className: `px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${isActive ? "bg-fuchsia-600 text-white border-fuchsia-400" : "bg-[#111623] text-slate-300 border-white/12 hover:text-white hover:bg-white/6"}`
+		}, `${opt.label} (${opt.count})`);
+	}))), analytics.total === 0 ? h("div", {
+		className: "airrs-surface rounded-xl p-10 text-center space-y-2"
+	}, h("p", {
+		className: "font-display text-base font-semibold text-white"
+	}, "No data yet"), h("p", {
+		className: "text-xs text-slate-400"
+	}, "Reports matching the selected category type will appear here once submitted.")) : h(import_react.Fragment, null, h("div", {
+		className: "grid grid-cols-2 lg:grid-cols-4 gap-4"
+	}, h("div", {
+		className: "airrs-surface rounded-xl p-4 sm:p-5 space-y-1.5"
+	}, h("p", {
+		className: "text-xs text-slate-400"
+	}, "Total reports"), h("p", {
+		className: "font-display text-2xl sm:text-3xl font-bold text-white tabular-nums"
+	}, analytics.total), h("p", {
+		className: "text-[11px] text-slate-400"
+	}, typeFilter === "ALL" ? "All active reports" : typeFilter === ReportType.INCIDENT ? "Incident reports" : "Hazard reports")), h("div", {
+		className: "airrs-surface rounded-xl p-4 sm:p-5 space-y-1.5 min-w-0"
+	}, h("p", {
+		className: "text-xs text-slate-400"
+	}, "Top hotspot location"), h("p", {
+		className: "font-display text-base sm:text-lg font-bold text-fuchsia-300 truncate",
+		title: analytics.topLocation?.name ?? "—"
+	}, analytics.topLocation?.name ?? "—"), h("p", {
+		className: "text-[11px] text-slate-400 tabular-nums"
+	}, analytics.topLocation ? `${analytics.topLocation.count} ${analytics.topLocation.count === 1 ? "report" : "reports"}` : "No reports")), h("div", {
+		className: "airrs-surface rounded-xl p-4 sm:p-5 space-y-1.5 min-w-0"
+	}, h("p", {
+		className: "text-xs text-slate-400"
+	}, "Most frequent category"), h("p", {
+		className: "font-display text-base sm:text-lg font-bold text-white truncate",
+		title: analytics.topCategory?.name ?? "—"
+	}, analytics.topCategory?.name ?? "—"), h("p", {
+		className: "text-[11px] text-slate-400 tabular-nums"
+	}, analytics.topCategory ? `${analytics.topCategory.count} ${analytics.topCategory.count === 1 ? "report" : "reports"}` : "No reports")), h("div", {
+		className: "airrs-surface rounded-xl p-4 sm:p-5 space-y-1.5"
+	}, h("p", {
+		className: "text-xs text-slate-400"
+	}, "Level 3 areas"), h("p", {
+		className: "font-display text-2xl sm:text-3xl font-bold text-rose-300 tabular-nums"
+	}, analytics.level3AreasCount), h("p", {
+		className: "text-[11px] text-slate-400"
+	}, "Zones with high-threat alerts"))), h("div", {
+		className: "airrs-analytics-grid"
+	}, h("div", {
+		className: "airrs-chart-card space-y-4 min-w-0"
+	}, h("div", {
+		className: "flex items-center justify-between gap-2"
+	}, h("h3", {
+		className: "font-display text-sm font-bold text-white"
+	}, "Top Hotspot Locations"), h("span", {
+		className: "text-[11px] text-slate-400"
+	}, "By total reports")), h("div", {
+		className: "space-y-3"
+	}, topBarLocations.map((locItem, barIdx) => {
+		const barPct = Math.max(4, locItem.count / maxBarCount * 100);
+		const rowGradId = `${barGradId}-${barIdx}`;
+		return h("div", {
+			key: locItem.name,
+			className: "space-y-1"
+		}, h("div", {
+			className: "flex items-center justify-between gap-2 text-xs"
+		}, h("span", {
+			className: "text-slate-200 font-medium truncate",
+			title: locItem.name
+		}, locItem.name), h("span", {
+			className: "font-mono text-fuchsia-300 font-semibold tabular-nums shrink-0"
+		}, locItem.count)), h("svg", {
+			viewBox: "0 0 100 8",
+			preserveAspectRatio: "none",
+			className: "w-full h-2.5 rounded-full block",
+			role: "img",
+			"aria-label": `${locItem.name}: ${locItem.count} ${locItem.count === 1 ? "report" : "reports"}`
+		}, h("defs", null, h("linearGradient", {
+			id: rowGradId,
+			x1: "0%",
+			y1: "0%",
+			x2: "100%",
+			y2: "0%"
+		}, h("stop", {
+			offset: "0%",
+			stopColor: "#7e22ce"
+		}), h("stop", {
+			offset: "55%",
+			stopColor: "#d946ef"
+		}), h("stop", {
+			offset: "100%",
+			stopColor: "#ec4899"
+		}))), h("rect", {
+			x: "0",
+			y: "0",
+			width: "100",
+			height: "8",
+			rx: "4",
+			fill: "rgba(255,255,255,0.06)"
+		}), h("rect", {
+			x: "0",
+			y: "0",
+			width: barPct.toFixed(2),
+			height: "8",
+			rx: "4",
+			fill: `url(#${rowGradId})`
+		})));
+	}))), h("div", {
+		className: "airrs-chart-card space-y-4 min-w-0"
+	}, h("div", {
+		className: "flex items-center justify-between gap-2"
+	}, h("h3", {
+		className: "font-display text-sm font-bold text-white"
+	}, "Reports by Category"), h("span", {
+		className: "text-[11px] text-slate-400 tabular-nums"
+	}, hoveredSlice ? `${hoveredSlice.name}: ${hoveredSlice.count} (${hoveredSlice.pct}%)` : `${analytics.categoriesSorted.length} categories`)), h("div", {
+		className: "flex flex-col sm:flex-row items-center gap-5"
+	}, h("svg", {
+		viewBox: "0 0 180 180",
+		className: "w-40 h-40 shrink-0",
+		role: "img",
+		"aria-label": "Donut chart showing reports by category"
+	}, h("circle", {
+		cx: "90",
+		cy: "90",
+		r: String(donutRadius),
+		fill: "none",
+		stroke: "rgba(255,255,255,0.07)",
+		strokeWidth: "22"
+	}), donutSegments.map((seg) => h("circle", {
+		key: seg.name,
+		cx: "90",
+		cy: "90",
+		r: String(donutRadius),
+		fill: "none",
+		stroke: seg.color,
+		strokeWidth: hoveredSlice?.name === seg.name ? "25" : "22",
+		strokeDasharray: `${Math.max(0, seg.segLen - 1.5).toFixed(2)} ${donutCircumference.toFixed(2)}`,
+		strokeDashoffset: seg.dashOffset.toFixed(2),
+		transform: "rotate(-90 90 90)",
+		onMouseEnter: () => setHoveredSlice(seg),
+		onMouseLeave: () => setHoveredSlice(null)
+	}, h("title", null, `${seg.name}: ${seg.count} (${seg.pct}%)`))), h("text", {
+		x: "90",
+		y: "86",
+		textAnchor: "middle",
+		fill: "#ffffff",
+		fontSize: "24",
+		fontWeight: "800"
+	}, String(analytics.total)), h("text", {
+		x: "90",
+		y: "105",
+		textAnchor: "middle",
+		fill: "#94a3b8",
+		fontSize: "11",
+		fontWeight: "600"
+	}, analytics.total === 1 ? "report" : "reports")), h("ul", {
+		className: "flex-1 w-full space-y-2 text-xs min-w-0"
+	}, donutSegments.map((seg) => h("li", {
+		key: seg.name,
+		onMouseEnter: () => setHoveredSlice(seg),
+		onMouseLeave: () => setHoveredSlice(null),
+		className: "flex items-center justify-between gap-2 py-1 px-2 rounded-lg hover:bg-white/6 transition-colors"
+	}, h("span", {
+		className: "flex items-center gap-2 min-w-0"
+	}, h("svg", {
+		width: "10",
+		height: "10",
+		viewBox: "0 0 10 10",
+		className: "shrink-0",
+		"aria-hidden": "true"
+	}, h("circle", {
+		cx: "5",
+		cy: "5",
+		r: "5",
+		fill: seg.color
+	})), h("span", {
+		className: "text-slate-200 truncate",
+		title: seg.name
+	}, seg.name)), h("span", {
+		className: "font-mono text-slate-300 tabular-nums shrink-0"
+	}, `${seg.count} (${seg.pct}%)`)))))), h("div", {
+		className: "airrs-chart-card airrs-analytics-wide space-y-3 min-w-0"
+	}, h("div", {
+		className: "flex flex-wrap items-center justify-between gap-2"
+	}, h("h3", {
+		className: "font-display text-sm font-bold text-white"
+	}, "Reports over the last 30 days"), h("span", {
+		className: "text-xs font-mono text-fuchsia-300 tabular-nums"
+	}, hoveredDay ? `${hoveredDay.label}: ${hoveredDay.count} ${hoveredDay.count === 1 ? "report" : "reports"}` : "Rolling 30-day daily activity")), h("div", {
+		className: "w-full overflow-x-auto"
+	}, h("svg", {
+		viewBox: `0 0 ${chartW} ${chartH}`,
+		className: "w-full h-auto block",
+		role: "img",
+		"aria-label": "Area chart showing reports over the last 30 days"
+	}, h("defs", null, h("linearGradient", {
+		id: areaGradId,
+		x1: "0%",
+		y1: "0%",
+		x2: "0%",
+		y2: "100%"
+	}, h("stop", {
+		offset: "0%",
+		stopColor: "#d946ef",
+		stopOpacity: "0.42"
+	}), h("stop", {
+		offset: "65%",
+		stopColor: "#7e22ce",
+		stopOpacity: "0.14"
+	}), h("stop", {
+		offset: "100%",
+		stopColor: "#7e22ce",
+		stopOpacity: "0"
+	}))), yTicks.map((tick) => {
+		const y = padT + plotH - tick / maxDayCount * plotH;
+		return h("g", {
+			key: `ytick-${tick}`
+		}, h("line", {
+			x1: String(padL),
+			y1: y.toFixed(1),
+			x2: String(chartW - padR),
+			y2: y.toFixed(1),
+			stroke: "rgba(255,255,255,0.08)",
+			strokeDasharray: tick === 0 ? void 0 : "3 4"
+		}), h("text", {
+			x: String(padL - 8),
+			y: (y + 4).toFixed(1),
+			textAnchor: "end",
+			fill: "#64748b",
+			fontSize: "10"
+		}, String(tick)));
+	}), xTickIndices.map((idx) => {
+		const pt = dayPoints[idx];
+		if (!pt) return null;
+		return h("text", {
+			key: `xtick-${idx}`,
+			x: pt.x.toFixed(1),
+			y: String(chartH - 7),
+			textAnchor: idx === 0 ? "start" : idx === 29 ? "end" : "middle",
+			fill: "#94a3b8",
+			fontSize: "10"
+		}, idx === 29 ? "Today" : pt.label);
+	}), areaPath ? h("path", {
+		d: areaPath,
+		fill: `url(#${areaGradId})`
+	}) : null, linePath ? h("path", {
+		d: linePath,
+		fill: "none",
+		stroke: "#e879f9",
+		strokeWidth: "2.25",
+		strokeLinecap: "round",
+		strokeLinejoin: "round"
+	}) : null, dayPoints.map((pt) => {
+		const isHovered = hoveredDay?.key === pt.key;
+		return h("circle", {
+			key: pt.key,
+			cx: pt.x.toFixed(1),
+			cy: pt.y.toFixed(1),
+			r: isHovered ? "5.5" : pt.count > 0 ? "3.5" : "2.2",
+			fill: isHovered ? "#ffffff" : pt.count > 0 ? "#ec4899" : "#64748b",
+			stroke: isHovered ? "#ec4899" : "#090c14",
+			strokeWidth: isHovered ? "2.5" : "1.2",
+			onMouseEnter: () => setHoveredDay(pt),
+			onMouseLeave: () => setHoveredDay(null)
+		}, h("title", null, `${pt.label}: ${pt.count} ${pt.count === 1 ? "report" : "reports"}`));
+	}))))), h("div", {
+		className: "airrs-surface rounded-xl p-5 sm:p-6 space-y-4"
+	}, h("div", {
+		className: "flex flex-wrap items-center justify-between gap-3"
+	}, h("div", null, h("h3", {
+		className: "font-display text-base font-bold text-white"
+	}, "Place × Category Heatmap"), h("p", {
+		className: "text-xs text-slate-400 mt-0.5"
+	}, "Hover any cell to inspect exact report counts by location and category.")), h("div", {
+		className: "flex items-center gap-2 text-xs text-slate-400",
+		"aria-label": "Heatmap intensity legend"
+	}, h("span", null, "Low"), h("span", {
+		className: "flex items-center gap-1"
+	}, ["airrs-heat-0", "airrs-heat-1", "airrs-heat-2", "airrs-heat-4", "airrs-heat-5"].map((cls) => h("span", {
+		key: cls,
+		className: `airrs-heat-swatch ${cls}`,
+		"aria-hidden": "true"
+	}))), h("span", null, "High"))), h("div", {
+		className: "airrs-heat-wrap"
+	}, h("table", {
+		className: "airrs-heat-table text-left"
+	}, h("thead", null, h("tr", {
+		className: "text-slate-300"
+	}, h("th", {
+		className: "airrs-heat-sticky py-2 pr-4 pl-2 font-semibold whitespace-nowrap text-left"
+	}, "Location"), analytics.categoriesSorted.map((cat) => h("th", {
+		key: cat.name,
+		className: "py-2 px-2.5 font-semibold text-center whitespace-nowrap"
+	}, cat.name)), h("th", {
+		className: "py-2 pl-3 pr-2 font-semibold text-right text-fuchsia-300 whitespace-nowrap"
+	}, "Total"))), h("tbody", null, analytics.locationsSorted.map((loc, rIdx) => h("tr", {
+		key: loc.name
+	}, h("td", {
+		className: "airrs-heat-sticky py-2 pr-4 pl-2 font-medium text-slate-200 whitespace-nowrap"
+	}, loc.name), analytics.categoriesSorted.map((cat) => {
+		const count = analytics.cellCounts.get(`${loc.name}||${cat.name}`) ?? 0;
+		const tipText = `${loc.name} · ${cat.name}: ${count} ${count === 1 ? "report" : "reports"}`;
+		return h("td", {
+			key: `${loc.name}-${cat.name}`,
+			className: `airrs-heat-cell ${getHeatCellClass(count, analytics.maxCell)}`,
+			title: tipText,
+			"aria-label": tipText,
+			tabIndex: 0,
+			"data-tip-pos": rIdx === 0 ? "bottom" : "top"
+		}, count > 0 ? String(count) : h("span", {
+			className: "airrs-dot-zero",
+			"aria-hidden": "true"
+		}, "•"), h("span", {
+			className: "airrs-heat-tip",
+			role: "tooltip"
+		}, tipText));
+	}), h("td", {
+		className: "py-2 pl-3 pr-2 text-right tabular-nums font-mono font-bold text-fuchsia-300 whitespace-nowrap"
+	}, String(loc.count))))))))));
+}
 // src/AuthorityPortal.tsx
 var _jsxFileName$13 = "/app/applet/src/AuthorityPortal.tsx";
 function AuthorityPortal({ user, activeTab, onNavigate }) {
@@ -21757,118 +22309,11 @@ function AuthorityPortal({ user, activeTab, onNavigate }) {
 					fileName: _jsxFileName$13,
 					lineNumber: 360,
 					columnNumber: 11
-				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "airrs-surface rounded-xl p-6 space-y-4",
-					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
-						className: "font-display text-lg font-bold text-white flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ChartColumn, {
-							className: "w-5 h-5 text-fuchsia-300",
-							"aria-hidden": "true"
-						}, void 0, false, {
-							fileName: _jsxFileName$13,
-							lineNumber: 421,
-							columnNumber: 15
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Hotspot Matrix (Place × Category)" }, void 0, false, {
-							fileName: _jsxFileName$13,
-							lineNumber: 422,
-							columnNumber: 15
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$13,
-						lineNumber: 420,
-						columnNumber: 13
-					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "overflow-x-auto",
-						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("table", {
-							className: "w-full text-left border-collapse text-xs",
-							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("thead", { children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("tr", {
-								className: "border-b border-white/10 text-slate-400",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("th", {
-										className: "py-2 pr-4 font-semibold whitespace-nowrap",
-										children: "Location"
-									}, void 0, false, {
-										fileName: _jsxFileName$13,
-										lineNumber: 428,
-										columnNumber: 21
-									}, this),
-									insights.hotspotMatrix.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("th", {
-										className: "py-2 px-2.5 font-semibold text-right whitespace-nowrap",
-										children: cat
-									}, cat, false, {
-										fileName: _jsxFileName$13,
-										lineNumber: 430,
-										columnNumber: 23
-									}, this)),
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("th", {
-										className: "py-2 pl-3 font-semibold text-right text-fuchsia-300",
-										children: "Total"
-									}, void 0, false, {
-										fileName: _jsxFileName$13,
-										lineNumber: 434,
-										columnNumber: 21
-									}, this)
-								]
-							}, void 0, true, {
-								fileName: _jsxFileName$13,
-								lineNumber: 427,
-								columnNumber: 19
-							}, this) }, void 0, false, {
-								fileName: _jsxFileName$13,
-								lineNumber: 426,
-								columnNumber: 17
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("tbody", {
-								className: "divide-y divide-white/8",
-								children: insights.hotspotMatrix.locations.map((loc, rIdx) => {
-									const rowTotal = insights.hotspotMatrix.rowTotals[rIdx];
-									if (rowTotal === 0) return null;
-									return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("td", {
-											className: "py-2 pr-4 font-medium text-slate-200 whitespace-nowrap",
-											children: loc
-										}, void 0, false, {
-											fileName: _jsxFileName$13,
-											lineNumber: 443,
-											columnNumber: 25
-										}, this),
-										insights.hotspotMatrix.matrix[rIdx].map((count, cIdx) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("td", {
-											className: `py-2 px-2.5 text-right tabular-nums font-mono ${count >= 3 ? "text-rose-300 font-bold" : count > 0 ? "text-white" : "text-slate-600"}`,
-											children: count
-										}, `${loc}-${cIdx}`, false, {
-											fileName: _jsxFileName$13,
-											lineNumber: 447,
-											columnNumber: 27
-										}, this)),
-										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("td", {
-											className: "py-2 pl-3 text-right tabular-nums font-mono font-bold text-fuchsia-300",
-											children: rowTotal
-										}, void 0, false, {
-											fileName: _jsxFileName$13,
-											lineNumber: 460,
-											columnNumber: 25
-										}, this)
-									] }, loc, true, {
-										fileName: _jsxFileName$13,
-										lineNumber: 442,
-										columnNumber: 23
-									}, this);
-								})
-							}, void 0, false, {
-								fileName: _jsxFileName$13,
-								lineNumber: 437,
-								columnNumber: 17
-							}, this)]
-						}, void 0, true, {
-							fileName: _jsxFileName$13,
-							lineNumber: 425,
-							columnNumber: 15
-						}, this)
-					}, void 0, false, {
-						fileName: _jsxFileName$13,
-						lineNumber: 424,
-						columnNumber: 13
-					}, this)]
-				}, void 0, true, {
+				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(HotspotAnalyticsPanel, {
+					insights,
+					title: "Hotspot Matrix (Place × Category)",
+					subtitle: "Visual breakdown of active reports across locations, categories, and the past 30 days."
+				}, void 0, false, {
 					fileName: _jsxFileName$13,
 					lineNumber: 419,
 					columnNumber: 11
@@ -22779,29 +23224,39 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 						columnNumber: 11
 					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
 						className: "text-xs text-slate-400 tabular-nums",
-						children: totalReports === 0 ? "Showing 0 reports" : [
-							"Showing ",
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-								className: "text-slate-200 font-semibold",
-								children: [
-									startIdx + 1,
-									"–",
-									endIdx
-								]
-							}, void 0, true, {}, this),
-							" of ",
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-								className: "text-slate-200 font-semibold",
-								children: totalReports
-							}, void 0, false, {
-								fileName: _jsxFileName$12,
-								lineNumber: 225,
-								columnNumber: 21
-							}, this),
-							" ",
-							totalReports === 1 ? "report" : "reports"
-						]
-					}, void 0, true, {
+						children: totalReports === 0 ? "Showing 0 reports" : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, {
+							children: [
+								"Showing ",
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+									className: "text-slate-200 font-semibold",
+									children: [
+										startIdx + 1,
+										"–",
+										endIdx
+									]
+								}, void 0, true, {
+									fileName: _jsxFileName$12,
+									lineNumber: 224,
+									columnNumber: 15
+								}, this),
+								" of ",
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+									className: "text-slate-200 font-semibold",
+									children: totalReports
+								}, void 0, false, {
+									fileName: _jsxFileName$12,
+									lineNumber: 225,
+									columnNumber: 21
+								}, this),
+								" ",
+								totalReports === 1 ? "report" : "reports"
+							]
+						}, void 0, true, {
+							fileName: _jsxFileName$12,
+							lineNumber: 224,
+							columnNumber: 13
+						}, this)
+					}, void 0, false, {
 						fileName: _jsxFileName$12,
 						lineNumber: 224,
 						columnNumber: 11
@@ -25145,7 +25600,7 @@ function HowItWorksAndHubPreview({ onOpenSubmit, onNavigateView, onOpenSafetySec
 				columnNumber: 7
 			}, this),
 			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
-				className: "px-6 py-14 max-w-4xl mx-auto text-center border-t border-white/8",
+				className: "px-6 py-12 max-w-4xl mx-auto text-center border-t border-white/8",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
 						className: "font-display text-2xl sm:text-3xl font-bold text-white text-balance",
@@ -25156,28 +25611,11 @@ function HowItWorksAndHubPreview({ onOpenSubmit, onNavigateView, onOpenSafetySec
 						columnNumber: 9
 					}, this),
 					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-						className: "text-sm text-slate-300 mt-2 max-w-xl mx-auto",
+						className: "text-sm text-slate-300 mt-3 max-w-xl mx-auto leading-relaxed",
 						children: "A safer community begins when people are heard, experiences are acknowledged, and meaningful action is taken."
 					}, void 0, false, {
 						fileName: _jsxFileName$7,
 						lineNumber: 142,
-						columnNumber: 9
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "mt-6",
-						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-							type: "button",
-							onClick: onOpenSubmit,
-							className: "px-6 py-3 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-semibold transition-colors cursor-pointer",
-							children: "BE HEARD · Submit a Report"
-						}, void 0, false, {
-							fileName: _jsxFileName$7,
-							lineNumber: 147,
-							columnNumber: 11
-						}, this)
-					}, void 0, false, {
-						fileName: _jsxFileName$7,
-						lineNumber: 146,
 						columnNumber: 9
 					}, this)
 				]
@@ -25513,13 +25951,8 @@ function InsightsView() {
 									columnNumber: 25
 								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
 									className: "text-xs font-mono font-semibold text-fuchsia-300 tabular-nums",
-									children: [
-										cluster.reportCount,
-										" reports / ",
-										cluster.windowDays,
-										"d"
-									]
-								}, void 0, true, {
+									children: `${cluster.reportCount} ${cluster.reportCount === 1 ? "report" : "reports"}`
+								}, void 0, false, {
 									fileName: _jsxFileName$6,
 									lineNumber: 65,
 									columnNumber: 25
@@ -25584,153 +26017,11 @@ function InsightsView() {
 			fileName: _jsxFileName$6,
 			lineNumber: 45,
 			columnNumber: 11
-		}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-			className: "airrs-surface rounded-xl p-5 sm:p-6 space-y-4",
-			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "flex flex-wrap items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
-					className: "font-display text-lg font-bold text-white flex items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(TriangleAlert, {
-						className: "w-5 h-5 text-amber-300",
-						"aria-hidden": "true"
-					}, void 0, false, {
-						fileName: _jsxFileName$6,
-						lineNumber: 91,
-						columnNumber: 19
-					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Area × Category Hotspot Matrix" }, void 0, false, {
-						fileName: _jsxFileName$6,
-						lineNumber: 92,
-						columnNumber: 19
-					}, this)]
-				}, void 0, true, {
-					fileName: _jsxFileName$6,
-					lineNumber: 90,
-					columnNumber: 17
-				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-					className: "text-xs text-slate-400 mt-0.5",
-					children: "Aggregated distribution of active reports across campus and barangay zones."
-				}, void 0, false, {
-					fileName: _jsxFileName$6,
-					lineNumber: 94,
-					columnNumber: 17
-				}, this)] }, void 0, true, {
-					fileName: _jsxFileName$6,
-					lineNumber: 89,
-					columnNumber: 15
-				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-					className: "text-xs text-slate-400 tabular-nums",
-					children: ["Total indexed: ", /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("strong", {
-						className: "text-white",
-						children: insights.hotspotMatrix.grandTotal
-					}, void 0, false, {
-						fileName: _jsxFileName$6,
-						lineNumber: 99,
-						columnNumber: 32
-					}, this)]
-				}, void 0, true, {
-					fileName: _jsxFileName$6,
-					lineNumber: 98,
-					columnNumber: 15
-				}, this)]
-			}, void 0, true, {
-				fileName: _jsxFileName$6,
-				lineNumber: 88,
-				columnNumber: 13
-			}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "overflow-x-auto",
-				children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("table", {
-					className: "w-full text-left border-collapse text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("thead", { children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("tr", {
-						className: "border-b border-white/10 text-slate-400",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("th", {
-								className: "py-2.5 pr-4 font-semibold whitespace-nowrap",
-								children: "Location"
-							}, void 0, false, {
-								fileName: _jsxFileName$6,
-								lineNumber: 107,
-								columnNumber: 21
-							}, this),
-							insights.hotspotMatrix.categories.map((cat) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("th", {
-								className: "py-2.5 px-2.5 font-semibold text-right whitespace-nowrap",
-								children: cat
-							}, cat, false, {
-								fileName: _jsxFileName$6,
-								lineNumber: 109,
-								columnNumber: 23
-							}, this)),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("th", {
-								className: "py-2.5 pl-3 font-semibold text-right text-fuchsia-300 whitespace-nowrap",
-								children: "Total"
-							}, void 0, false, {
-								fileName: _jsxFileName$6,
-								lineNumber: 116,
-								columnNumber: 21
-							}, this)
-						]
-					}, void 0, true, {
-						fileName: _jsxFileName$6,
-						lineNumber: 106,
-						columnNumber: 19
-					}, this) }, void 0, false, {
-						fileName: _jsxFileName$6,
-						lineNumber: 105,
-						columnNumber: 17
-					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("tbody", {
-						className: "divide-y divide-white/8",
-						children: insights.hotspotMatrix.locations.map((loc, rIdx) => {
-							const rowTotal = insights.hotspotMatrix.rowTotals[rIdx];
-							if (rowTotal === 0) return null;
-							return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("tr", {
-								className: "hover:bg-white/4",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("td", {
-										className: "py-2.5 pr-4 font-medium text-slate-200 whitespace-nowrap",
-										children: loc
-									}, void 0, false, {
-										fileName: _jsxFileName$6,
-										lineNumber: 127,
-										columnNumber: 25
-									}, this),
-									insights.hotspotMatrix.matrix[rIdx].map((count, cIdx) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("td", {
-										className: `py-2.5 px-2.5 text-right tabular-nums font-mono ${count >= 3 ? "text-rose-300 font-bold" : count > 0 ? "text-slate-200 font-medium" : "text-slate-600"}`,
-										children: count
-									}, `${loc}-${cIdx}`, false, {
-										fileName: _jsxFileName$6,
-										lineNumber: 131,
-										columnNumber: 27
-									}, this)),
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("td", {
-										className: "py-2.5 pl-3 text-right tabular-nums font-mono font-semibold text-fuchsia-300",
-										children: rowTotal
-									}, void 0, false, {
-										fileName: _jsxFileName$6,
-										lineNumber: 144,
-										columnNumber: 25
-									}, this)
-								]
-							}, loc, true, {
-								fileName: _jsxFileName$6,
-								lineNumber: 126,
-								columnNumber: 23
-							}, this);
-						})
-					}, void 0, false, {
-						fileName: _jsxFileName$6,
-						lineNumber: 121,
-						columnNumber: 17
-					}, this)]
-				}, void 0, true, {
-					fileName: _jsxFileName$6,
-					lineNumber: 104,
-					columnNumber: 15
-				}, this)
-			}, void 0, false, {
-				fileName: _jsxFileName$6,
-				lineNumber: 103,
-				columnNumber: 13
-			}, this)]
-		}, void 0, true, {
+		}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(HotspotAnalyticsPanel, {
+			insights,
+			title: "Hotspot Matrix (Place × Category)",
+			subtitle: "Aggregated distribution of active reports across campus and barangay zones."
+		}, void 0, false, {
 			fileName: _jsxFileName$6,
 			lineNumber: 87,
 			columnNumber: 11
