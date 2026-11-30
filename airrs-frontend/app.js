@@ -17117,6 +17117,21 @@ var Circle = createLucideIcon("circle", [["circle", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Clock = createLucideIcon("clock", [["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}], ["path", {
+	d: "M12 6v6l4 2",
+	key: "mmk7yg"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Copy = createLucideIcon("copy", [["rect", {
 	width: "14",
 	height: "14",
@@ -17742,6 +17757,15 @@ var INCIDENT_CATEGORIES = [
 	"Threats",
 	"Physical Assault",
 	"Stalking",
+	"Verbal Abuse",
+	"Unwanted Touching / Groping",
+	"Public Indecency / Exposure",
+	"Voyeurism / Illegal Photo-Taking",
+	"Online / Cyber Harassment",
+	"Being Followed",
+	"Theft / Snatching",
+	"Intoxicated / Disorderly Person",
+	"Suspicious Person",
 	"Other"
 ];
 var HAZARD_CATEGORIES = [
@@ -17749,22 +17773,106 @@ var HAZARD_CATEGORIES = [
 	"Unmonitored Area",
 	"Damaged Infrastructure",
 	"Slippery Surface",
-	"Obstructed Pathway",
-	"Electrical Hazard",
-	"Flooding / Water Leakage",
+	"Broken / Missing Streetlight",
+	"Flooding / Drainage",
+	"Open Manhole / Hole in Road",
+	"Exposed Wiring",
+	"Blocked Pathway / Sidewalk",
+	"Stray Animals",
+	"Unsafe Crossing / No Pedestrian Lane",
+	"Overgrown Vegetation",
+	"No CCTV / No Security Presence",
 	"Other"
 ];
-var PREDEFINED_LOCATIONS = [
-	"BSU Main Campus Entrance",
-	"Library Walkway",
-	"Campus Parking Area",
-	"CICS Hallway",
-	"Engineering Building Corridor",
-	"Student Center",
-	"Alangilan Waiting Shed",
-	"Near KFC / Commercial Strip",
-	"Barangay Alangilan Main Road"
+var LOCATION_GROUPS = [
+	{
+		label: "Batangas State University (Alangilan)",
+		options: [
+			"BSU Main Campus Entrance",
+			"Library Walkway",
+			"Campus Parking Area",
+			"CICS Hallway",
+			"Engineering Building Corridor",
+			"Student Center",
+			"BatStateU Alangilan Main Gate",
+			"Alangilan Campus Oval / Grounds",
+			"College of Engineering Building",
+			"Student Canteen / Food Area",
+			"Dormitory / Boarding Area Alley"
+		]
+	},
+	{
+		label: "Barangays of Batangas City",
+		options: [
+			"Barangay Alangilan Main Road",
+			"Alangilan",
+			"Kumintang Ibaba",
+			"Kumintang Ilaya",
+			"Poblacion",
+			"Pallocan West",
+			"Pallocan East",
+			"Sta. Rita Karsada",
+			"Balagtas",
+			"Bolbok",
+			"Calicanto",
+			"Cuta",
+			"Gulod Labac",
+			"Libjo",
+			"Pinamucan",
+			"San Jose Sico",
+			"Sorosoro Ibaba",
+			"Sorosoro Karsada",
+			"Tinga Labac",
+			"Wawa",
+			"Dumantay",
+			"Banaba",
+			"Gulod Itaas",
+			"Mahabang Dahilig",
+			"Bucal",
+			"Conde Itaas",
+			"Malitam",
+			"Haligue Silangan"
+		]
+	},
+	{
+		label: "Malls / Commercial Areas",
+		options: [
+			"Near KFC / Commercial Strip",
+			"SM City Batangas",
+			"Robinsons Place Batangas",
+			"Batangas City Public Market",
+			"Capitol Site Commercial Strip"
+		]
+	},
+	{
+		label: "Transport Hubs",
+		options: [
+			"Alangilan Waiting Shed",
+			"Batangas City Grand Terminal",
+			"Batangas International Port (Pier)",
+			"Jeepney / Tricycle Terminal",
+			"Bus Stop / Waiting Shed"
+		]
+	},
+	{
+		label: "Schools and Public Places",
+		options: [
+			"Batangas City Plaza Mabini",
+			"Batangas Provincial Capitol Grounds",
+			"Batangas Medical Center Area",
+			"Lyceum of the Philippines University-Batangas Area",
+			"University of Batangas Area",
+			"Public Park / Basketball Court"
+		]
+	},
+	{
+		label: "Other",
+		options: [
+			"Other (specify in landmark)"
+		]
+	}
 ];
+var PREDEFINED_LOCATIONS = LOCATION_GROUPS.flatMap((g) => g.options);
 // src/Exceptions.ts
 var AppException = class extends Error {
 	constructor(message, statusCode = 400, code = "APP_ERROR") {
@@ -18168,12 +18276,21 @@ var IncidentReport = class extends Report {
 	}
 	getBaseScore() {
 		switch (this.category) {
-			case "Physical Assault": return 65;
-			case "Threats": return 55;
-			case "Stalking": return 48;
-			case "Harassment": return 40;
-			case "Catcalling": return 30;
-			default: return 25;
+			case "Physical Assault": return 78;
+			case "Unwanted Touching / Groping": return 75;
+			case "Threats": return 72;
+			case "Stalking":
+			case "Voyeurism / Illegal Photo-Taking":
+			case "Public Indecency / Exposure": return 70;
+			case "Being Followed":
+			case "Theft / Snatching": return 55;
+			case "Harassment": return 50;
+			case "Online / Cyber Harassment": return 48;
+			case "Verbal Abuse":
+			case "Intoxicated / Disorderly Person": return 45;
+			case "Catcalling":
+			case "Suspicious Person": return 42;
+			default: return 30;
 		}
 	}
 	getAuthorityView(recurrenceCount = 1) {
@@ -18206,12 +18323,23 @@ var HazardReport = class extends Report {
 	}
 	getBaseScore() {
 		switch (this.hazardType) {
-			case "Electrical Hazard": return 45;
-			case "Damaged Infrastructure":
-			case "Flooding / Water Leakage": return 30;
+			case "Exposed Wiring":
+			case "Electrical Hazard": return 55;
+			case "Open Manhole / Hole in Road": return 52;
+			case "Flooding / Drainage":
+			case "Flooding / Water Leakage": return 45;
+			case "Damaged Infrastructure": return 44;
+			case "Broken / Missing Streetlight":
+			case "Unsafe Crossing / No Pedestrian Lane": return 42;
+			case "Poor Lighting":
 			case "Unmonitored Area":
-			case "Poor Lighting": return 22;
-			default: return 18;
+			case "No CCTV / No Security Presence": return 40;
+			case "Slippery Surface": return 32;
+			case "Blocked Pathway / Sidewalk":
+			case "Obstructed Pathway": return 28;
+			case "Stray Animals": return 25;
+			case "Overgrown Vegetation": return 22;
+			default: return 20;
 		}
 	}
 	getAuthorityView(recurrenceCount = 1) {
@@ -18491,6 +18619,26 @@ var RuleBasedClassifier = class {
 				keyword: "night",
 				weight: 8,
 				label: "Nighttime risk"
+			},
+			{
+				keyword: "grop",
+				weight: 26,
+				label: "Unwanted physical contact"
+			},
+			{
+				keyword: "manhole",
+				weight: 18,
+				label: "Open road hazard"
+			},
+			{
+				keyword: "snatch",
+				weight: 20,
+				label: "Theft / snatching indicator"
+			},
+			{
+				keyword: "intoxicated",
+				weight: 14,
+				label: "Disorderly person signal"
 			}
 		];
 	}
@@ -18520,7 +18668,7 @@ var RuleBasedClassifier = class {
 			});
 		}
 		const locationLower = report.getLocation().toLowerCase();
-		if (locationLower.includes("parking") || locationLower.includes("waiting shed") || locationLower.includes("walkway") || locationLower.includes("entrance")) {
+		if (locationLower.includes("parking") || locationLower.includes("waiting shed") || locationLower.includes("walkway") || locationLower.includes("entrance") || locationLower.includes("gate") || locationLower.includes("terminal") || locationLower.includes("port") || locationLower.includes("market") || locationLower.includes("alley")) {
 			totalScore += 10;
 			factors.push({
 				label: "High-footfall / transit area",
@@ -18785,10 +18933,18 @@ function verifySaltedPassword(password, storedHash) {
 }
 function routeOfficeByLocation(location, type) {
 	const loc = location.toLowerCase();
-	if (loc.includes("barangay") || loc.includes("kfc") || loc.includes("waiting shed")) return type === ReportType.INCIDENT ? "Barangay Alangilan VAW Desk" : "Barangay Alangilan Safety & Engineering";
-	if (type === ReportType.HAZARD) return "BSU Campus Security & Facilities";
-	if (loc.includes("cics") || loc.includes("library") || loc.includes("student center")) return "BSU GAD Office & Campus Security";
-	return "BSU Campus Security Office";
+	if (loc.includes("bsu") || loc.includes("batstateu") || loc.includes("alangilan campus") || loc.includes("library") || loc.includes("cics") || loc.includes("engineering") || loc.includes("student") || loc.includes("campus parking") || loc.includes("dormitory")) {
+		if (type === ReportType.HAZARD) return "BSU Campus Security & Facilities";
+		if (loc.includes("cics") || loc.includes("library") || loc.includes("student") || loc.includes("dormitory")) return "BSU GAD Office & Campus Security";
+		return "BSU Campus Security Office";
+	}
+	if (loc.includes("alangilan") || loc.includes("kfc") || loc.includes("waiting shed")) {
+		return type === ReportType.INCIDENT ? "Barangay Alangilan VAW Desk" : "Barangay Alangilan Safety & Engineering";
+	}
+	if (loc.includes("sm city") || loc.includes("robinsons") || loc.includes("terminal") || loc.includes("port") || loc.includes("market") || loc.includes("plaza") || loc.includes("capitol") || loc.includes("medical") || loc.includes("lyceum") || loc.includes("university of batangas")) {
+		return type === ReportType.INCIDENT ? "Batangas City PNP Women & Children Desk" : "Batangas City Engineering & Public Safety Office";
+	}
+	return type === ReportType.INCIDENT ? "Batangas City Barangay VAW & PNP Desk" : "Batangas City Barangay Safety & Engineering";
 }
 var BrowserAirrsEngine = class {
 	constructor() {
@@ -19828,6 +19984,25 @@ function formatReportTimestamp(iso) {
 		day: "numeric",
 		year: "numeric"
 	});
+}
+function formatIncidentTime12Hour(raw) {
+	if (!raw) return "";
+	const trimmed = raw.trim();
+	const match12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(trimmed);
+	if (match12) {
+		return `${match12[1].padStart(2, "0")}:${match12[2]} ${match12[3].toUpperCase()}`;
+	}
+	const match24 = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
+	if (match24) {
+		const h24 = Number(match24[1]);
+		const min = match24[2];
+		if (!Number.isNaN(h24) && h24 >= 0 && h24 <= 23) {
+			const period = h24 >= 12 ? "PM" : "AM";
+			const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+			return `${String(h12).padStart(2, "0")}:${min} ${period}`;
+		}
+	}
+	return trimmed;
 }
 // src/AdminPortal.tsx
 var _jsxFileName$14 = "/app/applet/src/AdminPortal.tsx";
@@ -22418,13 +22593,20 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 									fileName: _jsxFileName$12,
 									lineNumber: 168,
 									columnNumber: 15
-								}, this), PREDEFINED_LOCATIONS.map((loc) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("option", {
-									value: loc,
-									children: loc
-								}, loc, false, {
+								}, this), LOCATION_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("optgroup", {
+									label: group.label,
+									children: group.options.map((loc) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("option", {
+										value: loc,
+										children: loc
+									}, loc, false, {
+										fileName: _jsxFileName$12,
+										lineNumber: 170,
+										columnNumber: 17
+									}, this))
+								}, group.label, false, {
 									fileName: _jsxFileName$12,
-									lineNumber: 170,
-									columnNumber: 17
+									lineNumber: 169,
+									columnNumber: 16
 								}, this))]
 							}, void 0, true, {
 								fileName: _jsxFileName$12,
@@ -22731,7 +22913,7 @@ function CommunityFeed({ reports, loading, error, search, threatFilter, category
 											children: [
 												formatReportTimestamp(report.createdAt),
 												" · ",
-												report.incidentTime
+												formatIncidentTime12Hour(report.incidentTime)
 											]
 										}, void 0, true, {
 											fileName: _jsxFileName$12,
@@ -23201,16 +23383,16 @@ function EmergencyBanner({ onOpenHotlines }) {
 	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 		role: "region",
 		"aria-label": "Emergency notice",
-		className: "w-full bg-[#1C0B1B] border-b border-rose-500/25 px-4 py-2 text-xs text-slate-200",
+		className: "w-full bg-[#1C0B1B] border-b border-rose-500/25 px-3 sm:px-4 py-2 text-xs text-slate-200 overflow-hidden",
 		children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-			className: "max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 pl-12 md:pl-14",
+			className: "max-w-6xl mx-auto flex flex-wrap items-center justify-center md:justify-between gap-x-3 gap-y-1 pl-11 pr-2 sm:pl-12 sm:pr-0 md:pl-14 text-center md:text-left",
 			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "flex flex-wrap items-center gap-x-3 gap-y-1",
+				className: "flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
 						className: "inline-flex items-center gap-1.5 font-semibold text-rose-300",
 						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(PhoneCall, {
-							className: "w-3.5 h-3.5",
+							className: "w-3.5 h-3.5 shrink-0",
 							"aria-hidden": "true"
 						}, void 0, false, {
 							fileName: _jsxFileName$11,
@@ -23223,7 +23405,7 @@ function EmergencyBanner({ onOpenHotlines }) {
 						columnNumber: 11
 					}, this),
 					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-						className: "text-slate-400 hidden sm:inline",
+						className: "text-slate-400",
 						"aria-hidden": "true",
 						children: "·"
 					}, void 0, false, {
@@ -23265,7 +23447,7 @@ function EmergencyBanner({ onOpenHotlines }) {
 						columnNumber: 11
 					}, this),
 					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-						className: "text-slate-500 hidden sm:inline",
+						className: "text-slate-500",
 						"aria-hidden": "true",
 						children: "·"
 					}, void 0, false, {
@@ -23274,7 +23456,6 @@ function EmergencyBanner({ onOpenHotlines }) {
 						columnNumber: 11
 					}, this),
 					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-						className: "hidden sm:inline",
 						children: ["Aleng Pulis ", /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("strong", {
 							className: "text-white tabular-nums",
 							children: "0919 777 7377"
@@ -23317,100 +23498,13 @@ function EmergencyBanner({ onOpenHotlines }) {
 // src/BrandMark.tsx
 var _jsxFileName$10 = "/app/applet/src/BrandMark.tsx";
 function JaneDoeEmblem({ className = "w-10 h-10" }) {
-	const gradId = (0, import_react.useId)();
-	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("svg", {
-		viewBox: "0 0 64 64",
-		fill: "none",
-		xmlns: "http://www.w3.org/2000/svg",
-		className,
+	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("img", {
+		src: "/assets/logo-shield.png",
+		alt: "",
 		"aria-hidden": "true",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("defs", { children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("linearGradient", {
-				id: gradId,
-				x1: "8",
-				y1: "6",
-				x2: "56",
-				y2: "58",
-				gradientUnits: "userSpaceOnUse",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("stop", {
-						offset: "0%",
-						stopColor: "#F472B6"
-					}, void 0, false, {
-						fileName: _jsxFileName$10,
-						lineNumber: 15,
-						columnNumber: 11
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("stop", {
-						offset: "55%",
-						stopColor: "#C084FC"
-					}, void 0, false, {
-						fileName: _jsxFileName$10,
-						lineNumber: 16,
-						columnNumber: 11
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("stop", {
-						offset: "100%",
-						stopColor: "#7E22CE"
-					}, void 0, false, {
-						fileName: _jsxFileName$10,
-						lineNumber: 17,
-						columnNumber: 11
-					}, this)
-				]
-			}, void 0, true, {
-				fileName: _jsxFileName$10,
-				lineNumber: 14,
-				columnNumber: 9
-			}, this) }, void 0, false, {
-				fileName: _jsxFileName$10,
-				lineNumber: 13,
-				columnNumber: 7
-			}, this),
-			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("circle", {
-				cx: "32",
-				cy: "32",
-				r: "29",
-				stroke: `url(#${gradId})`,
-				strokeWidth: "2.5",
-				fill: "rgba(74, 21, 75, 0.45)"
-			}, void 0, false, {
-				fileName: _jsxFileName$10,
-				lineNumber: 20,
-				columnNumber: 7
-			}, this),
-			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("path", {
-				d: "M32 14C25.5 14 21 18.8 21 25.5C21 30.8 23.8 34.4 25.4 37.8C26.2 39.5 25.2 42 22.4 43.4C18.5 45.3 15.8 48.2 15.2 51.8C19.8 55.6 25.6 58 32 58C38.4 58 44.2 55.6 48.8 51.8C48.2 48.2 45.5 45.3 41.6 43.4C38.8 42 37.8 39.5 38.6 37.8C40.2 34.4 43 30.8 43 25.5C43 18.8 38.5 14 32 14Z",
-				fill: `url(#${gradId})`,
-				fillOpacity: "0.92"
-			}, void 0, false, {
-				fileName: _jsxFileName$10,
-				lineNumber: 21,
-				columnNumber: 7
-			}, this),
-			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("path", {
-				d: "M27.5 24.5C27.5 22 29.5 20 32 20C34.5 20 36.5 22 36.5 24.5",
-				stroke: "#160A1F",
-				strokeWidth: "2",
-				strokeLinecap: "round"
-			}, void 0, false, {
-				fileName: _jsxFileName$10,
-				lineNumber: 26,
-				columnNumber: 7
-			}, this),
-			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("circle", {
-				cx: "48",
-				cy: "17",
-				r: "4.5",
-				fill: "#F472B6",
-				fillOpacity: "0.9"
-			}, void 0, false, {
-				fileName: _jsxFileName$10,
-				lineNumber: 32,
-				columnNumber: 7
-			}, this)
-		]
-	}, void 0, true, {
+		referrerPolicy: "no-referrer",
+		className: `${className} object-contain airrs-shield-glow`
+	}, void 0, false, {
 		fileName: _jsxFileName$10,
 		lineNumber: 6,
 		columnNumber: 5
@@ -23771,25 +23865,25 @@ function MythsFactsIllustration() {
 var _jsxFileName$9 = "/app/applet/src/HeroSection.tsx";
 function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack }) {
 	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
-		className: "airrs-hero-bg border-b border-white/10 px-6 py-12 md:py-16",
+		className: "airrs-hero-bg airrs-hero-section border-b border-white/10",
 		children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-			className: "max-w-5xl mx-auto",
+			className: "airrs-hero-inner",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-					className: "text-xs font-medium tracking-widest uppercase text-fuchsia-300/90 mb-5",
-					children: "Anonymous Incident Reporting and Response System"
-				}, void 0, false, {
-					fileName: _jsxFileName$9,
-					lineNumber: 21,
-					columnNumber: 9
-				}, this),
 				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "grid grid-cols-1 lg:grid-cols-12 gap-10 items-center",
+					className: "airrs-hero-grid",
 					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "lg:col-span-8 space-y-5",
+						className: "airrs-hero-copy",
 						children: [
+							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+								className: "airrs-hero-eyebrow",
+								children: "Anonymous Incident Reporting and Response System"
+							}, void 0, false, {
+								fileName: _jsxFileName$9,
+								lineNumber: 21,
+								columnNumber: 9
+							}, this),
 							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h1", {
-								className: "font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08] text-balance",
+								className: "font-display airrs-hero-headline text-balance",
 								children: [
 									"Speak up.",
 									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("br", {}, void 0, false, {
@@ -23818,7 +23912,7 @@ function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack
 								columnNumber: 13
 							}, this),
 							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-								className: "text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed",
+								className: "airrs-hero-desc",
 								children: "A safer community starts when every experience is heard. Report person-related incidents or environmental hazards without creating an account, track response progress with a private code, and help surface recurring risks early."
 							}, void 0, false, {
 								fileName: _jsxFileName$9,
@@ -23826,12 +23920,12 @@ function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack
 								columnNumber: 13
 							}, this),
 							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "flex flex-wrap items-center gap-4 pt-2",
+								className: "airrs-hero-actions",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 										type: "button",
 										onClick: onOpenSubmit,
-										className: "inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-400",
+										className: "airrs-hero-btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-400",
 										children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Report an incident" }, void 0, false, {
 											fileName: _jsxFileName$9,
 											lineNumber: 47,
@@ -23852,7 +23946,7 @@ function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack
 									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 										type: "button",
 										onClick: onNavigateTrack,
-										className: "inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white/8 hover:bg-white/14 border border-white/15 text-slate-100 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer",
+										className: "airrs-hero-btn-secondary inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white/8 hover:bg-white/14 border border-white/15 text-slate-100 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer",
 										children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Track my report" }, void 0, false, {
 											fileName: _jsxFileName$9,
 											lineNumber: 56,
@@ -23866,7 +23960,7 @@ function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack
 									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
 										type: "button",
 										onClick: onJumpToFeed,
-										className: "text-sm font-medium text-fuchsia-200 hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer",
+										className: "airrs-hero-btn-link text-sm font-medium text-fuchsia-200 hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer",
 										children: "Explore community feed"
 									}, void 0, false, {
 										fileName: _jsxFileName$9,
@@ -23885,79 +23979,33 @@ function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack
 						lineNumber: 26,
 						columnNumber: 11
 					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "lg:col-span-4 flex justify-start lg:justify-end",
-						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-							type: "button",
-							onClick: () => {
-								if (isNormalUser) onOpenSubmit();
-							},
-							"aria-label": isNormalUser ? "I Am Jane Doe emblem — click to submit an anonymous report" : "I Am Jane Doe emblem",
-							className: `group w-full max-w-xs text-left rounded-xl p-6 bg-[#1C102B]/90 border border-fuchsia-400/25 transition-all ${isNormalUser ? "hover:border-fuchsia-400/60 hover:-translate-y-0.5 cursor-pointer" : "cursor-default"}`,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-									className: "flex items-center gap-4 mb-4",
-									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(JaneDoeEmblem, { className: "w-16 h-16 shrink-0" }, void 0, false, {
-										fileName: _jsxFileName$9,
-										lineNumber: 90,
-										columnNumber: 17
-									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "block text-xs italic text-fuchsia-300",
-										children: "i am"
-									}, void 0, false, {
-										fileName: _jsxFileName$9,
-										lineNumber: 92,
-										columnNumber: 19
-									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-										className: "font-display text-xl font-extrabold tracking-wide text-white",
-										children: "JANE DOE"
-									}, void 0, false, {
-										fileName: _jsxFileName$9,
-										lineNumber: 93,
-										columnNumber: 19
-									}, this)] }, void 0, true, {
-										fileName: _jsxFileName$9,
-										lineNumber: 91,
-										columnNumber: 17
-									}, this)]
-								}, void 0, true, {
-									fileName: _jsxFileName$9,
-									lineNumber: 89,
-									columnNumber: 15
-								}, this),
-								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-									className: "text-sm text-slate-300 leading-relaxed mb-3",
-									children: "No login, email, IP address, or personal profile is stored when you submit a report."
-								}, void 0, false, {
-									fileName: _jsxFileName$9,
-									lineNumber: 98,
-									columnNumber: 15
-								}, this),
-								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-									className: "flex items-center gap-2 text-xs font-semibold text-fuchsia-300 group-hover:text-fuchsia-200",
-									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Lock, {
-										className: "w-3.5 h-3.5",
-										"aria-hidden": "true"
-									}, void 0, false, {
-										fileName: _jsxFileName$9,
-										lineNumber: 102,
-										columnNumber: 17
-									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: isNormalUser ? "Quick Report Shortcut →" : "Privacy-First Architecture" }, void 0, false, {
-										fileName: _jsxFileName$9,
-										lineNumber: 103,
-										columnNumber: 17
-									}, this)]
-								}, void 0, true, {
-									fileName: _jsxFileName$9,
-									lineNumber: 101,
-									columnNumber: 15
-								}, this)
-							]
+						className: "airrs-hero-right",
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "airrs-hero-logo-box",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+								className: "airrs-logo-glow",
+								"aria-hidden": "true"
+							}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("img", {
+								src: "/assets/aistudio/Color_Change_Edit_2ce86a83.png",
+								alt: "I Am Jane Doe – AIRRS logo",
+								width: 3e3,
+								height: 3e3,
+								loading: "eager",
+								referrerPolicy: "no-referrer",
+								className: "airrs-logo-img"
+							}, void 0, false, {}, this)]
+						}, void 0, true, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+							className: "airrs-hero-caption",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Lock, {
+								className: "w-3.5 h-3.5 text-fuchsia-300/80 shrink-0 mt-0.5",
+								"aria-hidden": "true"
+							}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "No login, email, IP address, or personal profile is stored when you submit a report." }, void 0, false, {}, this)]
 						}, void 0, true, {
 							fileName: _jsxFileName$9,
-							lineNumber: 71,
-							columnNumber: 13
-						}, this)
-					}, void 0, false, {
+							lineNumber: 98,
+							columnNumber: 15
+						}, this)]
+					}, void 0, true, {
 						fileName: _jsxFileName$9,
 						lineNumber: 70,
 						columnNumber: 11
@@ -23968,7 +24016,7 @@ function HeroSection({ isNormalUser, onOpenSubmit, onJumpToFeed, onNavigateTrack
 					columnNumber: 9
 				}, this),
 				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-					className: "mt-10 pt-8 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6",
+					className: "airrs-hero-features",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 							className: "flex items-start gap-3",
@@ -24731,7 +24779,7 @@ function HoverSidebar({ currentView, user, onNavigate, onOpenSubmit, onOpenLogin
 }
 // src/HowItWorksAndHubPreview.tsx
 var _jsxFileName$7 = "/app/applet/src/HowItWorksAndHubPreview.tsx";
-function HowItWorksAndHubPreview({ onOpenSubmit, onNavigateView, onOpenSafetySection }) {
+function HowItWorksAndHubPreview({ onOpenSubmit, onNavigateView, onOpenSafetySection, onOpenProcedures }) {
 	const steps = [
 		{
 			num: "01.",
@@ -25177,7 +25225,13 @@ function HowItWorksAndHubPreview({ onOpenSubmit, onNavigateView, onOpenSafetySec
 										fileName: _jsxFileName$7,
 										lineNumber: 245,
 										columnNumber: 15
-									}, this)
+									}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+										type: "button",
+										onClick: onOpenProcedures,
+										className: "hover:text-white cursor-pointer text-left",
+										children: "AIRRS Privacy and Review Procedures"
+									}, void 0, false, {}, this) }, void 0, false, {}, this)
 								]
 							}, void 0, true, {
 								fileName: _jsxFileName$7,
@@ -26169,8 +26223,583 @@ async function stripImageMetadata(file) {
 		reader.readAsDataURL(file);
 	});
 }
-function SubmitReportModal({ open, onClose, onSubmitted }) {
-	const todayStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+function getLocalTodayDateStr() {
+	const now = /* @__PURE__ */ new Date();
+	const y = now.getFullYear();
+	const m = String(now.getMonth() + 1).padStart(2, "0");
+	const d = String(now.getDate()).padStart(2, "0");
+	return `${y}-${m}-${d}`;
+}
+function getLocalCurrentTime24() {
+	const now = /* @__PURE__ */ new Date();
+	return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+}
+function parseTime24(time24) {
+	const match = /^(\d{2}):(\d{2})$/.exec(time24 || "");
+	const h24 = match ? Number(match[1]) : 12;
+	const min = match ? Number(match[2]) : 0;
+	const period = h24 >= 12 ? "PM" : "AM";
+	const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+	return {
+		hour24: h24,
+		minute: min,
+		hour12: String(h12).padStart(2, "0"),
+		minuteStr: String(min).padStart(2, "0"),
+		period
+	};
+}
+function toTime24(hour12Num, minuteNum, period) {
+	let h24 = hour12Num % 12;
+	if (period === "PM") h24 += 12;
+	return `${String(h24).padStart(2, "0")}:${String(minuteNum).padStart(2, "0")}`;
+}
+function isFutureTimeForDate(dateStr, time24) {
+	if (dateStr !== getLocalTodayDateStr()) return false;
+	return time24 > getLocalCurrentTime24();
+}
+function LocationCombobox({ id, value, onChange }) {
+	const [open, setOpen] = (0, import_react.useState)(false);
+	const [query, setQuery] = (0, import_react.useState)("");
+	const [highlightedIndex, setHighlightedIndex] = (0, import_react.useState)(0);
+	const containerRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		const handleOutside = (e) => {
+			if (containerRef.current && !containerRef.current.contains(e.target)) {
+				setOpen(false);
+				setQuery("");
+			}
+		};
+		document.addEventListener("mousedown", handleOutside);
+		return () => document.removeEventListener("mousedown", handleOutside);
+	}, []);
+	const normalizedQuery = query.trim().toLowerCase();
+	const filteredGroups = LOCATION_GROUPS.map((group) => ({
+		label: group.label,
+		options: normalizedQuery ? group.options.filter((opt) => opt.toLowerCase().includes(normalizedQuery) || group.label.toLowerCase().includes(normalizedQuery)) : group.options
+	})).filter((g) => g.options.length > 0);
+	const flatFiltered = filteredGroups.flatMap((g) => g.options);
+	const handleSelect = (loc) => {
+		onChange(loc);
+		setQuery("");
+		setOpen(false);
+	};
+	const handleKeyDown = (e) => {
+		if (!open && (e.key === "ArrowDown" || e.key === "Enter")) {
+			e.preventDefault();
+			setOpen(true);
+			setHighlightedIndex(0);
+			return;
+		}
+		if (!open) return;
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			setHighlightedIndex((i) => flatFiltered.length > 0 ? (i + 1) % flatFiltered.length : 0);
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			setHighlightedIndex((i) => flatFiltered.length > 0 ? (i - 1 + flatFiltered.length) % flatFiltered.length : 0);
+		} else if (e.key === "Enter") {
+			e.preventDefault();
+			if (flatFiltered[highlightedIndex]) handleSelect(flatFiltered[highlightedIndex]);
+		} else if (e.key === "Escape") {
+			e.preventDefault();
+			setOpen(false);
+			setQuery("");
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+		ref: containerRef,
+		className: "relative",
+		children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+			className: "relative",
+			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
+				id,
+				type: "text",
+				role: "combobox",
+				"aria-expanded": open,
+				"aria-controls": "location-combobox-listbox",
+				"aria-autocomplete": "list",
+				autoComplete: "off",
+				value: open ? query : value,
+				placeholder: open ? value || "Search Batangas City locations..." : "Select or type to filter location...",
+				onFocus: () => {
+					setOpen(true);
+					setHighlightedIndex(0);
+				},
+				onClick: () => {
+					setOpen(true);
+				},
+				onChange: (e) => {
+					setQuery(e.target.value);
+					setOpen(true);
+					setHighlightedIndex(0);
+				},
+				onKeyDown: handleKeyDown,
+				className: "w-full pl-3.5 pr-9 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-fuchsia-400"
+			}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+				type: "button",
+				tabIndex: -1,
+				"aria-label": open ? "Close location options" : "Open location options",
+				onClick: () => {
+					if (open) {
+						setOpen(false);
+						setQuery("");
+					} else {
+						setOpen(true);
+						setHighlightedIndex(0);
+					}
+				},
+				className: "absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-fuchsia-400 hover:text-fuchsia-300 cursor-pointer",
+				children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ChevronDown, {
+					className: `w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`,
+					"aria-hidden": "true"
+				}, void 0, false, {}, this)
+			}, void 0, false, {}, this)]
+		}, void 0, true, {}, this), open ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+			id: "location-combobox-listbox",
+			role: "listbox",
+			className: "absolute left-0 right-0 top-full mt-1 z-50 max-h-60 overflow-y-auto rounded-xl bg-[#0E121D] border border-fuchsia-400/35 shadow-2xl divide-y divide-white/8",
+			children: filteredGroups.length === 0 ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "p-3 space-y-2 text-xs text-slate-400",
+				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", { children: "No matching Batangas City locations found." }, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+					type: "button",
+					onClick: () => handleSelect("Other (specify in landmark)"),
+					className: "w-full text-left px-2.5 py-1.5 rounded-md bg-fuchsia-600/20 text-fuchsia-200 hover:bg-fuchsia-600/30 cursor-pointer",
+					children: "Select “Other (specify in landmark)”"
+				}, void 0, false, {}, this)]
+			}, void 0, true, {}, this) : filteredGroups.map((group) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "py-1",
+				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-300 bg-[#151A2A] sticky top-0",
+					children: group.label
+				}, void 0, false, {}, this), group.options.map((opt) => {
+					const isSelected = opt === value;
+					const flatIdx = flatFiltered.indexOf(opt);
+					const isHighlighted = flatIdx === highlightedIndex;
+					return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+						type: "button",
+						role: "option",
+						"aria-selected": isSelected,
+						onMouseEnter: () => setHighlightedIndex(flatIdx),
+						onClick: () => handleSelect(opt),
+						className: `w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${isSelected ? "bg-fuchsia-600/30 text-white font-semibold" : isHighlighted ? "bg-white/8 text-white" : "text-slate-200 hover:bg-white/6"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: opt }, void 0, false, {}, this), isSelected ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Check, {
+							className: "w-3.5 h-3.5 text-fuchsia-300 shrink-0",
+							"aria-hidden": "true"
+						}, void 0, false, {}, this) : null]
+					}, opt, true, {}, this);
+				})]
+			}, group.label, true, {}, this))
+		}, void 0, false, {}, this) : null]
+	}, void 0, true, {}, this);
+}
+function Time12HourPicker({ id, value24, incidentDate, onChange24 }) {
+	const [open, setOpen] = (0, import_react.useState)(false);
+	const containerRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		const handleOutside = (e) => {
+			if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false);
+		};
+		const handleEsc = (e) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		document.addEventListener("mousedown", handleOutside);
+		document.addEventListener("keydown", handleEsc);
+		return () => {
+			document.removeEventListener("mousedown", handleOutside);
+			document.removeEventListener("keydown", handleEsc);
+		};
+	}, []);
+	const parsed = parseTime24(value24);
+	const isToday = incidentDate === getLocalTodayDateStr();
+	const now = /* @__PURE__ */ new Date();
+	const current24 = getLocalCurrentTime24();
+	const currentHour24 = now.getHours();
+	const currentMinute = now.getMinutes();
+	const hours12 = [
+		12,
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7,
+		8,
+		9,
+		10,
+		11
+	];
+	const minutesAll = Array.from({ length: 60 }, (_, i) => i);
+	const isPeriodDisabled = (p) => isToday && p === "PM" && currentHour24 < 12;
+	const isHourDisabled = (h12, p) => {
+		if (!isToday) return false;
+		const candidate = toTime24(h12, 0, p);
+		return candidate.slice(0, 2) > current24.slice(0, 2);
+	};
+	const isMinuteDisabled = (h12, min, p) => {
+		if (!isToday) return false;
+		const candidate = toTime24(h12, min, p);
+		return candidate > current24;
+	};
+	const applySelection = (nextHour12, nextMinute, nextPeriod) => {
+		let candidate = toTime24(nextHour12, nextMinute, nextPeriod);
+		if (isToday && candidate > current24) {
+			if (nextPeriod === "PM" && currentHour24 < 12) {
+				nextPeriod = "AM";
+				candidate = toTime24(nextHour12, nextMinute, nextPeriod);
+			}
+			if (candidate > current24) {
+				const maxHour24 = currentHour24;
+				const candHour24 = Number(candidate.slice(0, 2));
+				if (candHour24 === maxHour24) {
+					candidate = toTime24(nextHour12, currentMinute, nextPeriod);
+				} else {
+					candidate = current24;
+				}
+			}
+		}
+		onChange24(candidate);
+	};
+	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+		ref: containerRef,
+		className: "relative",
+		children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+			id,
+			type: "button",
+			"aria-haspopup": "dialog",
+			"aria-expanded": open,
+			onClick: () => setOpen((v) => !v),
+			className: "w-full px-3.5 py-2 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white flex items-center justify-between gap-2 focus:outline-none focus:border-fuchsia-400 cursor-pointer",
+			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+				className: "font-mono tabular-nums",
+				children: formatIncidentTime12Hour(value24)
+			}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Clock, {
+				className: "w-4 h-4 text-fuchsia-400 shrink-0",
+				"aria-hidden": "true"
+			}, void 0, false, {}, this)]
+		}, void 0, true, {}, this), open ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+			role: "dialog",
+			"aria-label": "Select time of incident",
+			className: "absolute right-0 left-0 top-full mt-1 z-50 rounded-xl bg-[#0E121D] border border-fuchsia-400/35 shadow-2xl p-3 space-y-3",
+			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "grid grid-cols-3 gap-2 text-center",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "space-y-1",
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+							className: "text-[10px] font-semibold uppercase tracking-wider text-slate-400",
+							children: "Hour"
+						}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "max-h-44 overflow-y-auto rounded-lg bg-[#0A0D14] border border-white/10 p-1 space-y-0.5",
+							children: hours12.map((h12) => {
+								const disabled = isHourDisabled(h12, parsed.period);
+								const active = Number(parsed.hour12) === h12;
+								return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									disabled,
+									onClick: () => applySelection(h12, parsed.minute, parsed.period),
+									className: `w-full py-1.5 rounded text-xs font-mono tabular-nums transition-colors ${active ? "bg-fuchsia-600 text-white font-semibold" : "text-slate-200 hover:bg-white/8"} disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer`,
+									children: String(h12).padStart(2, "0")
+								}, h12, false, {}, this);
+							})
+						}, void 0, false, {}, this)]
+					}, void 0, true, {}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "space-y-1",
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+							className: "text-[10px] font-semibold uppercase tracking-wider text-slate-400",
+							children: "Min"
+						}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "max-h-44 overflow-y-auto rounded-lg bg-[#0A0D14] border border-white/10 p-1 space-y-0.5",
+							children: minutesAll.map((m) => {
+								const disabled = isMinuteDisabled(Number(parsed.hour12), m, parsed.period);
+								const active = parsed.minute === m;
+								return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									disabled,
+									onClick: () => applySelection(Number(parsed.hour12), m, parsed.period),
+									className: `w-full py-1.5 rounded text-xs font-mono tabular-nums transition-colors ${active ? "bg-fuchsia-600 text-white font-semibold" : "text-slate-200 hover:bg-white/8"} disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer`,
+									children: String(m).padStart(2, "0")
+								}, m, false, {}, this);
+							})
+						}, void 0, false, {}, this)]
+					}, void 0, true, {}, this),
+					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "space-y-1",
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+							className: "text-[10px] font-semibold uppercase tracking-wider text-slate-400",
+							children: "AM/PM"
+						}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "rounded-lg bg-[#0A0D14] border border-white/10 p-1 space-y-1",
+							children: ["AM", "PM"].map((p) => {
+								const disabled = isPeriodDisabled(p);
+								const active = parsed.period === p;
+								return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									disabled,
+									onClick: () => applySelection(Number(parsed.hour12), parsed.minute, p),
+									className: `w-full py-2 rounded text-xs font-semibold transition-colors ${active ? "bg-fuchsia-600 text-white" : "text-slate-200 hover:bg-white/8"} disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer`,
+									children: p
+								}, p, false, {}, this);
+							})
+						}, void 0, false, {}, this)]
+					}, void 0, true, {}, this)
+				]
+			}, void 0, true, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "flex items-center justify-between pt-1 border-t border-white/10",
+				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+					type: "button",
+					onClick: () => onChange24(getLocalCurrentTime24()),
+					className: "text-[11px] font-medium text-fuchsia-300 hover:text-fuchsia-200 cursor-pointer",
+					children: "Use Current Time"
+				}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+					type: "button",
+					onClick: () => setOpen(false),
+					className: "px-3 py-1 rounded-md bg-fuchsia-600 hover:bg-fuchsia-500 text-[11px] font-semibold text-white cursor-pointer",
+					children: "Done"
+				}, void 0, false, {}, this)]
+			}, void 0, true, {}, this)]
+		}, void 0, true, {}, this) : null]
+	}, void 0, true, {}, this);
+}
+function PrivacyProceduresModal({ open, onClose }) {
+	const dialogRef = (0, import_react.useRef)(null);
+	const closeBtnRef = (0, import_react.useRef)(null);
+	const previousFocusRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		previousFocusRef.current = document.activeElement;
+		const focusTarget = closeBtnRef.current || dialogRef.current;
+		if (focusTarget && typeof focusTarget.focus === "function") {
+			focusTarget.focus();
+		}
+		const getFocusable = () => {
+			if (!dialogRef.current) return [];
+			return Array.from(dialogRef.current.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+		};
+		const handleKeyDown = (e) => {
+			if (e.key === "Escape") {
+				e.preventDefault();
+				e.stopPropagation();
+				if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+				onClose();
+				return;
+			}
+			if (e.key === "Tab") {
+				const focusable = getFocusable();
+				if (focusable.length === 0) {
+					e.preventDefault();
+					return;
+				}
+				const first = focusable[0];
+				const last = focusable[focusable.length - 1];
+				const active = document.activeElement;
+				if (!dialogRef.current?.contains(active)) {
+					e.preventDefault();
+					first.focus();
+					return;
+				}
+				if (e.shiftKey) {
+					if (active === first || active === dialogRef.current) {
+						e.preventDefault();
+						last.focus();
+					}
+				} else if (active === last) {
+					e.preventDefault();
+					first.focus();
+				}
+			}
+		};
+		document.addEventListener("keydown", handleKeyDown, true);
+		return () => {
+			document.removeEventListener("keydown", handleKeyDown, true);
+			const prev = previousFocusRef.current;
+			if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+				prev.focus();
+			}
+		};
+	}, [open, onClose]);
+	if (!open) return null;
+	const reviewSteps = [
+		{
+			num: "1",
+			name: "Initial Processing",
+			desc: "Your report is checked and undergoes privacy filtering."
+		},
+		{
+			num: "2",
+			name: "Threat Classification",
+			desc: "The system assigns a Low, Medium, or High threat level based on the report's details and other relevant factors."
+		},
+		{
+			num: "3",
+			name: "Authority Review",
+			desc: "The report is directed to the appropriate authority for assessment."
+		},
+		{
+			num: "4",
+			name: "Status Updates",
+			desc: "You can monitor its progress using your tracking code."
+		}
+	];
+	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "procedures-modal-heading",
+		onClick: (e) => {
+			e.stopPropagation();
+			if (e.target === e.currentTarget) onClose();
+		},
+		className: "fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4",
+		children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+			ref: dialogRef,
+			tabIndex: -1,
+			onClick: (e) => e.stopPropagation(),
+			className: "w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-[#131524] border border-fuchsia-400/35 shadow-2xl overflow-hidden focus:outline-none",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "sticky top-0 z-10 shrink-0 flex items-center justify-between px-6 py-4 bg-[#22102E] border-b border-white/10",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+						className: "flex items-center gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ShieldCheck, {
+							className: "w-5 h-5 text-fuchsia-300 shrink-0",
+							"aria-hidden": "true"
+						}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
+							id: "procedures-modal-heading",
+							className: "font-display text-base font-bold text-white",
+							children: "AIRRS – Privacy and Report Review Procedure"
+						}, void 0, false, {}, this)]
+					}, void 0, true, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+						ref: closeBtnRef,
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Close AIRRS – Privacy and Report Review Procedure",
+						className: "p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer",
+						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(X, { className: "w-4 h-4" }, void 0, false, {}, this)
+					}, void 0, false, {}, this)]
+				}, void 0, true, {}, this),
+				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "flex-1 min-h-0 overflow-y-auto p-6 space-y-5 text-xs text-slate-300 leading-relaxed",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+							className: "text-sm text-slate-200 leading-relaxed",
+							children: "Your safety and privacy matter to us. Before submitting a report, please review how AIRRS handles your information and processes your submission."
+						}, void 0, false, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
+							className: "rounded-xl bg-[#0B0E17] border border-white/10 p-4 space-y-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h4", {
+								className: "font-display text-sm font-bold text-fuchsia-300",
+								children: "SECTION 1. Privacy and Anonymity"
+							}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("ul", {
+								className: "list-disc pl-5 space-y-1.5 text-slate-300",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "AIRRS does not require an account, name, or email address to submit a report." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Reports are submitted anonymously, and the system is designed not to store identifying information such as IP addresses." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Reports may appear on the public Safety Feed after personal information, such as names and phone numbers, has been masked." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Authorized personnel may access report details for review and appropriate action." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Your tracking code allows you to monitor your report. Keep it private, as anyone with the code may access its associated report information." }, void 0, false, {}, this)
+								]
+							}, void 0, true, {}, this)]
+						}, void 0, true, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
+							className: "rounded-xl bg-[#0B0E17] border border-white/10 p-4 space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h4", {
+									className: "font-display text-sm font-bold text-fuchsia-300",
+									children: "SECTION 2. Report Review Process"
+								}, void 0, false, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+									className: "text-slate-300",
+									children: "After submission, your report goes through the following process:"
+								}, void 0, false, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("ol", {
+									className: "space-y-3",
+									children: reviewSteps.map((st, idx) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", {
+										className: "flex items-start gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+											className: "flex flex-col items-center shrink-0",
+											children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+												className: "w-6 h-6 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-300 font-mono text-xs font-bold flex items-center justify-center",
+												children: st.num
+											}, void 0, false, {}, this), idx < reviewSteps.length - 1 ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+												className: "w-px h-3 bg-fuchsia-400/20 mt-1",
+												"aria-hidden": "true"
+											}, void 0, false, {}, this) : null]
+										}, void 0, true, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+											className: "pt-0.5 text-slate-300 leading-relaxed",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("strong", {
+													className: "font-semibold text-white",
+													children: st.name
+												}, void 0, false, {}, this),
+												" – ",
+												st.desc
+											]
+										}, void 0, true, {}, this)]
+									}, st.num, true, {}, this))
+								}, void 0, false, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+									className: "text-slate-300 pt-1",
+									children: "Authorities may update the report's status or adjust its assigned threat level when necessary."
+								}, void 0, false, {}, this)
+							]
+						}, void 0, true, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
+							className: "rounded-xl bg-[#0B0E17] border border-white/10 p-4 space-y-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h4", {
+								className: "font-display text-sm font-bold text-fuchsia-300",
+								children: "SECTION 3. Community Guidelines"
+							}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("ul", {
+								className: "list-disc pl-5 space-y-1.5 text-slate-300",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Provide accurate information to the best of your knowledge." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Do not submit intentionally false, misleading, or harmful reports." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Avoid including unnecessary personal or sensitive information about yourself or others." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Users may flag inappropriate or potentially false content for administrator review." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "The \"Heard\" feature allows community members to corroborate existing reports." }, void 0, false, {}, this)
+								]
+							}, void 0, true, {}, this)]
+						}, void 0, true, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("section", {
+							className: "rounded-xl bg-[#0B0E17] border border-white/10 p-4 space-y-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h4", {
+								className: "font-display text-sm font-bold text-fuchsia-300",
+								children: "SECTION 4. Important Reminders"
+							}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("ul", {
+								className: "list-disc pl-5 space-y-1.5 text-slate-300",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "AIRRS is not an emergency response service. If you or someone else is in immediate danger, contact emergency services (911) or the appropriate authorities." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Submitting a report does not guarantee immediate intervention or a particular outcome." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "AIRRS cannot directly contact anonymous reporters. Report progress is communicated through the tracking system." }, void 0, false, {}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("li", { children: "Automated threat classifications and AI-assisted summaries, when available, are intended to assist authorities and do not independently determine outcomes." }, void 0, false, {}, this)
+								]
+							}, void 0, true, {}, this)]
+						}, void 0, true, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "rounded-xl bg-[#1A1228] border border-fuchsia-400/20 p-4 text-slate-200 leading-relaxed",
+							children: "By submitting a report, you confirm that you have read and understood these procedures and that the information you provided is accurate to the best of your knowledge."
+						}, void 0, false, {}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+							className: "text-center text-sm font-bold text-fuchsia-300 pt-1",
+							children: "Every report matters. Every experience deserves to be heard."
+						}, void 0, false, {}, this)
+					]
+				}, void 0, true, {}, this),
+				/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "shrink-0 flex justify-end px-6 py-4 bg-[#131524] border-t border-white/10",
+					children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "px-5 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white cursor-pointer",
+						children: "Close"
+					}, void 0, false, {}, this)
+				}, void 0, false, {}, this)
+			]
+		}, void 0, true, {}, this)
+	}, void 0, false, {}, this);
+}
+function SubmitReportModal({ open, onClose, onSubmitted, onOpenProcedures }) {
+	const todayStr = getLocalTodayDateStr();
 	const [step, setStep] = (0, import_react.useState)("form");
 	const [reportType, setReportType] = (0, import_react.useState)(ReportType.INCIDENT);
 	const [category, setCategory] = (0, import_react.useState)(INCIDENT_CATEGORIES[0]);
@@ -26178,10 +26807,11 @@ function SubmitReportModal({ open, onClose, onSubmitted }) {
 	const [location, setLocation] = (0, import_react.useState)(PREDEFINED_LOCATIONS[0]);
 	const [landmarkNote, setLandmarkNote] = (0, import_react.useState)("");
 	const [incidentDate, setIncidentDate] = (0, import_react.useState)(todayStr);
-	const [incidentTime, setIncidentTime] = (0, import_react.useState)("07:30 PM");
+	const [incidentTime, setIncidentTime] = (0, import_react.useState)(() => getLocalCurrentTime24());
 	const [description, setDescription] = (0, import_react.useState)("");
 	const [offenderNotes, setOffenderNotes] = (0, import_react.useState)("");
 	const [confirmedAccuracy, setConfirmedAccuracy] = (0, import_react.useState)(false);
+	const [confirmError, setConfirmError] = (0, import_react.useState)(null);
 	const [evidence, setEvidence] = (0, import_react.useState)(null);
 	const [error, setError] = (0, import_react.useState)(null);
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
@@ -26192,6 +26822,14 @@ function SubmitReportModal({ open, onClose, onSubmitted }) {
 	const handleSelectType = (newType) => {
 		setReportType(newType);
 		setCategory(newType === ReportType.INCIDENT ? INCIDENT_CATEGORIES[0] : HAZARD_CATEGORIES[0]);
+	};
+	const handleDateChange = (nextDate) => {
+		const latestToday = getLocalTodayDateStr();
+		const clampedDate = nextDate && nextDate > latestToday ? latestToday : nextDate;
+		setIncidentDate(clampedDate);
+		if (clampedDate === latestToday && isFutureTimeForDate(clampedDate, incidentTime)) {
+			setIncidentTime(getLocalCurrentTime24());
+		}
 	};
 	const handleFileChange = async (e) => {
 		const file = e.target.files?.[0];
@@ -26207,8 +26845,18 @@ function SubmitReportModal({ open, onClose, onSubmitted }) {
 	const handleReviewClick = (e) => {
 		e.preventDefault();
 		setError(null);
+		setConfirmError(null);
+		const latestToday = getLocalTodayDateStr();
 		if (title.trim().length < 4) {
 			setError("Please enter a short report title (at least 4 characters).");
+			return;
+		}
+		if (!incidentDate || incidentDate > latestToday) {
+			setError("Date of incident cannot be in the future.");
+			return;
+		}
+		if (isFutureTimeForDate(incidentDate, incidentTime)) {
+			setError("Time of incident cannot be in the future for today's date.");
 			return;
 		}
 		if (description.trim().length < 15) {
@@ -26216,7 +26864,7 @@ function SubmitReportModal({ open, onClose, onSubmitted }) {
 			return;
 		}
 		if (!confirmedAccuracy) {
-			setError("Please confirm that the information provided is accurate to the best of your knowledge.");
+			setConfirmError("Please confirm and accept the AIRRS Privacy and Review Procedures to submit.");
 			return;
 		}
 		setStep("confirm");
@@ -26232,7 +26880,7 @@ function SubmitReportModal({ open, onClose, onSubmitted }) {
 				location,
 				landmarkNote: landmarkNote.trim() || void 0,
 				incidentDate,
-				incidentTime: incidentTime.trim(),
+				incidentTime,
 				description: description.trim(),
 				offenderNotes: reportType === ReportType.INCIDENT && offenderNotes.trim() ? offenderNotes.trim() : void 0,
 				evidence: evidence ?? void 0
@@ -26259,10 +26907,14 @@ function SubmitReportModal({ open, onClose, onSubmitted }) {
 	const handleResetAndClose = () => {
 		setStep("form");
 		setTitle("");
+		setLocation(PREDEFINED_LOCATIONS[0]);
 		setLandmarkNote("");
+		setIncidentDate(getLocalTodayDateStr());
+		setIncidentTime(getLocalCurrentTime24());
 		setDescription("");
 		setOffenderNotes("");
 		setConfirmedAccuracy(false);
+		setConfirmError(null);
 		setEvidence(null);
 		setError(null);
 		setTrackingCode("");
@@ -26270,845 +26922,903 @@ function SubmitReportModal({ open, onClose, onSubmitted }) {
 		onClose();
 	};
 	return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-		role: "dialog",
-		"aria-modal": "true",
-		"aria-labelledby": "submit-report-heading",
-		className: "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overflow-y-auto",
-		children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-			className: "w-full max-w-2xl rounded-2xl bg-[#131524] border border-fuchsia-400/25 shadow-2xl overflow-hidden my-auto",
-			children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "flex items-center justify-between px-6 py-4 bg-[#22102E] border-b border-white/10",
-				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
-					id: "submit-report-heading",
-					className: "font-display text-lg font-bold text-white",
-					children: "Submit a Report"
-				}, void 0, false, {
-					fileName: _jsxFileName$3,
-					lineNumber: 231,
-					columnNumber: 13
-				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-					className: "text-xs text-fuchsia-200/80",
-					children: "Help us create a safer community · Anonymous submission"
-				}, void 0, false, {
-					fileName: _jsxFileName$3,
-					lineNumber: 234,
-					columnNumber: 13
-				}, this)] }, void 0, true, {
-					fileName: _jsxFileName$3,
-					lineNumber: 230,
-					columnNumber: 11
-				}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-					type: "button",
-					onClick: handleResetAndClose,
-					"aria-label": "Close report submission dialog",
-					className: "p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer",
-					children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(X, { className: "w-5 h-5" }, void 0, false, {
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-labelledby": "submit-report-heading",
+			className: "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overflow-y-auto",
+			children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+				className: "w-full max-w-2xl rounded-2xl bg-[#131524] border border-fuchsia-400/25 shadow-2xl overflow-hidden my-auto",
+				children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "flex items-center justify-between px-6 py-4 bg-[#22102E] border-b border-white/10",
+					children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h2", {
+						id: "submit-report-heading",
+						className: "font-display text-lg font-bold text-white",
+						children: "Submit a Report"
+					}, void 0, false, {
 						fileName: _jsxFileName$3,
-						lineNumber: 244,
+						lineNumber: 231,
 						columnNumber: 13
-					}, this)
-				}, void 0, false, {
-					fileName: _jsxFileName$3,
-					lineNumber: 238,
-					columnNumber: 11
-				}, this)]
-			}, void 0, true, {
-				fileName: _jsxFileName$3,
-				lineNumber: 229,
-				columnNumber: 9
-			}, this), step === "form" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("form", {
-				onSubmit: handleReviewClick,
-				className: "p-6 space-y-5 max-h-[82vh] overflow-y-auto",
-				children: [
-					error ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						role: "alert",
-						className: "flex items-start gap-2.5 rounded-lg bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(CircleAlert, {
-							className: "w-4 h-4 shrink-0 mt-0.5",
-							"aria-hidden": "true"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 255,
-							columnNumber: 17
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: error }, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 256,
-							columnNumber: 17
-						}, this)]
-					}, void 0, true, {
+					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+						className: "text-xs text-fuchsia-200/80",
+						children: "Help us create a safer community · Anonymous submission"
+					}, void 0, false, {
 						fileName: _jsxFileName$3,
-						lineNumber: 251,
-						columnNumber: 15
-					}, this) : null,
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-xs font-semibold uppercase tracking-wider text-slate-300",
-							children: "1. Select Report Type"
-						}, void 0, false, {
+						lineNumber: 234,
+						columnNumber: 13
+					}, this)] }, void 0, true, {
+						fileName: _jsxFileName$3,
+						lineNumber: 230,
+						columnNumber: 11
+					}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+						type: "button",
+						onClick: handleResetAndClose,
+						"aria-label": "Close report submission dialog",
+						className: "p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer",
+						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(X, { className: "w-5 h-5" }, void 0, false, {
 							fileName: _jsxFileName$3,
-							lineNumber: 262,
-							columnNumber: 15
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-								type: "button",
-								onClick: () => handleSelectType(ReportType.INCIDENT),
-								className: `text-left p-4 rounded-xl border transition-all cursor-pointer ${reportType === ReportType.INCIDENT ? "bg-fuchsia-950/50 border-fuchsia-400 text-white" : "bg-[#0C0F18] border-white/10 text-slate-300 hover:border-white/25"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-									className: "flex items-center gap-2 font-display font-bold text-sm mb-1",
-									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ShieldAlert, {
-										className: "w-4 h-4 text-fuchsia-300",
-										"aria-hidden": "true"
-									}, void 0, false, {
-										fileName: _jsxFileName$3,
-										lineNumber: 276,
-										columnNumber: 21
-									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Incident" }, void 0, false, {
-										fileName: _jsxFileName$3,
-										lineNumber: 277,
-										columnNumber: 21
-									}, this)]
-								}, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 275,
-									columnNumber: 19
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-									className: "text-xs text-slate-400",
-									children: "Person-related incidents or unsafe experiences."
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 279,
-									columnNumber: 19
-								}, this)]
-							}, void 0, true, {
+							lineNumber: 244,
+							columnNumber: 13
+						}, this)
+					}, void 0, false, {
+						fileName: _jsxFileName$3,
+						lineNumber: 238,
+						columnNumber: 11
+					}, this)]
+				}, void 0, true, {
+					fileName: _jsxFileName$3,
+					lineNumber: 229,
+					columnNumber: 9
+				}, this), step === "form" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("form", {
+					onSubmit: handleReviewClick,
+					className: "p-6 space-y-5 max-h-[82vh] overflow-y-auto",
+					children: [
+						error ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							role: "alert",
+							className: "flex items-start gap-2.5 rounded-lg bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(CircleAlert, {
+								className: "w-4 h-4 shrink-0 mt-0.5",
+								"aria-hidden": "true"
+							}, void 0, false, {
 								fileName: _jsxFileName$3,
-								lineNumber: 266,
+								lineNumber: 255,
 								columnNumber: 17
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-								type: "button",
-								onClick: () => handleSelectType(ReportType.HAZARD),
-								className: `text-left p-4 rounded-xl border transition-all cursor-pointer ${reportType === ReportType.HAZARD ? "bg-fuchsia-950/50 border-fuchsia-400 text-white" : "bg-[#0C0F18] border-white/10 text-slate-300 hover:border-white/25"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-									className: "flex items-center gap-2 font-display font-bold text-sm mb-1",
-									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Wrench, {
-										className: "w-4 h-4 text-fuchsia-300",
-										"aria-hidden": "true"
-									}, void 0, false, {
-										fileName: _jsxFileName$3,
-										lineNumber: 294,
-										columnNumber: 21
-									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Hazard" }, void 0, false, {
-										fileName: _jsxFileName$3,
-										lineNumber: 295,
-										columnNumber: 21
-									}, this)]
-								}, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 293,
-									columnNumber: 19
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-									className: "text-xs text-slate-400",
-									children: "Environmental conditions that may threaten safety."
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 297,
-									columnNumber: 19
-								}, this)]
-							}, void 0, true, {
+							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: error }, void 0, false, {
 								fileName: _jsxFileName$3,
-								lineNumber: 284,
+								lineNumber: 256,
 								columnNumber: 17
 							}, this)]
 						}, void 0, true, {
 							fileName: _jsxFileName$3,
-							lineNumber: 265,
+							lineNumber: 251,
 							columnNumber: 15
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 261,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-xs font-semibold uppercase tracking-wider text-slate-300",
-							children: "2. Select Category"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 306,
-							columnNumber: 15
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-							className: "flex flex-wrap gap-2",
-							children: categories.map((cat) => {
-								return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-									type: "button",
-									onClick: () => setCategory(cat),
-									className: `px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${category === cat ? "bg-fuchsia-600 border-fuchsia-400 text-white" : "bg-[#0C0F18] border-white/10 text-slate-300 hover:border-white/25"}`,
-									children: cat
-								}, cat, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 313,
-									columnNumber: 21
-								}, this);
-							})
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 309,
-							columnNumber: 15
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 305,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "space-y-4 pt-2 border-t border-white/10",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+						}, this) : null,
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
 								className: "text-xs font-semibold uppercase tracking-wider text-slate-300",
-								children: "3. Report Details"
+								children: "1. Select Report Type"
 							}, void 0, false, {
 								fileName: _jsxFileName$3,
-								lineNumber: 332,
+								lineNumber: 262,
 								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-								htmlFor: "report-title",
-								className: "block text-xs font-medium text-slate-300 mb-1.5",
-								children: "Report Title"
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 337,
-								columnNumber: 17
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
-								id: "report-title",
-								type: "text",
-								required: true,
-								value: title,
-								onChange: (e) => setTitle(e.target.value),
-								placeholder: "Give your report a short title...",
-								className: "w-full px-3.5 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 340,
-								columnNumber: 17
-							}, this)] }, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 336,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
 								className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-									htmlFor: "report-location",
-									className: "block text-xs font-medium text-slate-300 mb-1.5",
-									children: "Location (Predefined Campus / Barangay Area)"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 353,
-									columnNumber: 19
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("select", {
-									id: "report-location",
-									value: location,
-									onChange: (e) => setLocation(e.target.value),
-									className: "w-full px-3 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white focus:outline-none focus:border-fuchsia-400",
-									children: PREDEFINED_LOCATIONS.map((loc) => /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("option", {
-										value: loc,
-										children: loc
-									}, loc, false, {
-										fileName: _jsxFileName$3,
-										lineNumber: 363,
-										columnNumber: 23
-									}, this))
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 356,
-									columnNumber: 19
-								}, this)] }, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 352,
-									columnNumber: 17
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-									htmlFor: "report-landmark",
-									className: "block text-xs font-medium text-slate-300 mb-1.5",
-									children: "Specific Landmark (Optional)"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 371,
-									columnNumber: 19
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
-									id: "report-landmark",
-									type: "text",
-									value: landmarkNote,
-									onChange: (e) => setLandmarkNote(e.target.value),
-									placeholder: "e.g., Near 2nd floor stairs or Gate 1",
-									className: "w-full px-3.5 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 374,
-									columnNumber: 19
-								}, this)] }, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 370,
-									columnNumber: 17
-								}, this)]
-							}, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 351,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-									htmlFor: "report-date",
-									className: "block text-xs font-medium text-slate-300 mb-1.5",
-									children: "Date of Incident"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 387,
-									columnNumber: 19
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
-									id: "report-date",
-									type: "date",
-									required: true,
-									value: incidentDate,
-									onChange: (e) => setIncidentDate(e.target.value),
-									className: "w-full px-3.5 py-2 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white focus:outline-none focus:border-fuchsia-400"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 390,
-									columnNumber: 19
-								}, this)] }, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 386,
-									columnNumber: 17
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-									htmlFor: "report-time",
-									className: "block text-xs font-medium text-slate-300 mb-1.5",
-									children: "Time of Incident"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 401,
-									columnNumber: 19
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
-									id: "report-time",
-									type: "text",
-									required: true,
-									value: incidentTime,
-									onChange: (e) => setIncidentTime(e.target.value),
-									placeholder: "e.g. 7:30 PM",
-									className: "w-full px-3.5 py-2 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 404,
-									columnNumber: 19
-								}, this)] }, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 400,
-									columnNumber: 17
-								}, this)]
-							}, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 385,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-									htmlFor: "report-desc",
-									className: "block text-xs font-medium text-slate-300 mb-1.5",
-									children: "Description"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 417,
-									columnNumber: 17
-								}, this),
-								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("textarea", {
-									id: "report-desc",
-									required: true,
-									rows: 4,
-									value: description,
-									onChange: (e) => setDescription(e.target.value),
-									placeholder: "Describe what happened or what unsafe condition you observed. Names and phone numbers are automatically masked in public posts.",
-									className: "w-full px-3.5 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 420,
-									columnNumber: 17
-								}, this),
-								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-									className: "text-[11px] text-slate-400 mt-1",
-									children: "Provide factual details. Avoid including names or personal identifying information."
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 429,
-									columnNumber: 17
-								}, this)
-							] }, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 416,
-								columnNumber: 15
-							}, this),
-							reportType === ReportType.INCIDENT ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-								htmlFor: "report-offender-notes",
-								className: "block text-xs font-medium text-slate-300 mb-1.5",
-								children: "Private Authority Notes (Optional — never shown on public feed)"
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 436,
-								columnNumber: 19
-							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
-								id: "report-offender-notes",
-								type: "text",
-								value: offenderNotes,
-								onChange: (e) => setOffenderNotes(e.target.value),
-								placeholder: "Optional clothing or direction details visible only to reviewing authorities...",
-								className: "w-full px-3.5 py-2 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 439,
-								columnNumber: 19
-							}, this)] }, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 435,
-								columnNumber: 17
-							}, this) : null,
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "rounded-xl bg-[#0C0F18] border border-white/10 p-4 space-y-2",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-										className: "flex items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-											className: "text-xs font-semibold text-slate-200 flex items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(FileUp, {
-												className: "w-4 h-4 text-fuchsia-300",
-												"aria-hidden": "true"
-											}, void 0, false, {
-												fileName: _jsxFileName$3,
-												lineNumber: 454,
-												columnNumber: 21
-											}, this), "Supporting Evidence (Optional)"]
-										}, void 0, true, {
-											fileName: _jsxFileName$3,
-											lineNumber: 453,
-											columnNumber: 19
-										}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-											className: "text-[11px] text-slate-400",
-											children: "Visible to authorized authorities only"
-										}, void 0, false, {
-											fileName: _jsxFileName$3,
-											lineNumber: 457,
-											columnNumber: 19
-										}, this)]
-									}, void 0, true, {
-										fileName: _jsxFileName$3,
-										lineNumber: 452,
-										columnNumber: 17
-									}, this),
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
-										type: "file",
-										accept: "image/*,.pdf",
-										"aria-label": "Upload supporting evidence",
-										onChange: handleFileChange,
-										className: "block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-fuchsia-600/30 file:text-fuchsia-200 hover:file:bg-fuchsia-600/45 cursor-pointer"
-									}, void 0, false, {
-										fileName: _jsxFileName$3,
-										lineNumber: 461,
-										columnNumber: 17
-									}, this),
-									evidence ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-										className: "text-xs text-emerald-300",
-										children: [
-											"Attached: ",
-											evidence.fileName,
-											" (EXIF/location metadata stripped)"
-										]
-									}, void 0, true, {
-										fileName: _jsxFileName$3,
-										lineNumber: 469,
-										columnNumber: 19
-									}, this) : null
-								]
-							}, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 451,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "rounded-xl bg-[#1A1228] border border-fuchsia-400/20 p-4 space-y-2.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-										className: "flex items-center gap-2 text-xs font-semibold text-fuchsia-200",
-										children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Lock, {
-											className: "w-3.5 h-3.5",
+								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									onClick: () => handleSelectType(ReportType.INCIDENT),
+									className: `text-left p-4 rounded-xl border transition-all cursor-pointer ${reportType === ReportType.INCIDENT ? "bg-fuchsia-950/50 border-fuchsia-400 text-white" : "bg-[#0C0F18] border-white/10 text-slate-300 hover:border-white/25"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "flex items-center gap-2 font-display font-bold text-sm mb-1",
+										children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(ShieldAlert, {
+											className: "w-4 h-4 text-fuchsia-300",
 											"aria-hidden": "true"
 										}, void 0, false, {
 											fileName: _jsxFileName$3,
-											lineNumber: 478,
-											columnNumber: 19
-										}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Optional Anonymous Reporting" }, void 0, false, {
+											lineNumber: 276,
+											columnNumber: 21
+										}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Incident" }, void 0, false, {
 											fileName: _jsxFileName$3,
-											lineNumber: 479,
-											columnNumber: 19
+											lineNumber: 277,
+											columnNumber: 21
 										}, this)]
 									}, void 0, true, {
 										fileName: _jsxFileName$3,
-										lineNumber: 477,
+										lineNumber: 275,
+										columnNumber: 19
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+										className: "text-xs text-slate-400",
+										children: "Person-related incidents or unsafe experiences."
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 279,
+										columnNumber: 19
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 266,
+									columnNumber: 17
+								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									onClick: () => handleSelectType(ReportType.HAZARD),
+									className: `text-left p-4 rounded-xl border transition-all cursor-pointer ${reportType === ReportType.HAZARD ? "bg-fuchsia-950/50 border-fuchsia-400 text-white" : "bg-[#0C0F18] border-white/10 text-slate-300 hover:border-white/25"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+										className: "flex items-center gap-2 font-display font-bold text-sm mb-1",
+										children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Wrench, {
+											className: "w-4 h-4 text-fuchsia-300",
+											"aria-hidden": "true"
+										}, void 0, false, {
+											fileName: _jsxFileName$3,
+											lineNumber: 294,
+											columnNumber: 21
+										}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Hazard" }, void 0, false, {
+											fileName: _jsxFileName$3,
+											lineNumber: 295,
+											columnNumber: 21
+										}, this)]
+									}, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 293,
+										columnNumber: 19
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+										className: "text-xs text-slate-400",
+										children: "Environmental conditions that may threaten safety."
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 297,
+										columnNumber: 19
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 284,
+									columnNumber: 17
+								}, this)]
+							}, void 0, true, {
+								fileName: _jsxFileName$3,
+								lineNumber: 265,
+								columnNumber: 15
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 261,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+								className: "text-xs font-semibold uppercase tracking-wider text-slate-300",
+								children: "2. Select Category"
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 306,
+								columnNumber: 15
+							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+								className: "flex flex-wrap gap-2",
+								children: categories.map((cat) => {
+									return /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+										type: "button",
+										onClick: () => setCategory(cat),
+										className: `px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${category === cat ? "bg-fuchsia-600 border-fuchsia-400 text-white" : "bg-[#0C0F18] border-white/10 text-slate-300 hover:border-white/25"}`,
+										children: cat
+									}, cat, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 313,
+										columnNumber: 21
+									}, this);
+								})
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 309,
+								columnNumber: 15
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 305,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "space-y-4 pt-2 border-t border-white/10",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+									className: "text-xs font-semibold uppercase tracking-wider text-slate-300",
+									children: "3. Report Details"
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 332,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+									htmlFor: "report-title",
+									className: "block text-xs font-medium text-slate-300 mb-1.5",
+									children: "Report Title"
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 337,
+									columnNumber: 17
+								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
+									id: "report-title",
+									type: "text",
+									required: true,
+									value: title,
+									onChange: (e) => setTitle(e.target.value),
+									placeholder: "Give your report a short title...",
+									className: "w-full px-3.5 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 340,
+									columnNumber: 17
+								}, this)] }, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 336,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+										htmlFor: "report-location",
+										className: "block text-xs font-medium text-slate-300 mb-1.5",
+										children: "Location (Batangas City Campus / Barangay Area)"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 353,
+										columnNumber: 19
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(LocationCombobox, {
+										id: "report-location",
+										value: location,
+										onChange: setLocation
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 356,
+										columnNumber: 19
+									}, this)] }, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 352,
+										columnNumber: 17
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+										htmlFor: "report-landmark",
+										className: "block text-xs font-medium text-slate-300 mb-1.5",
+										children: "Specific Landmark (Optional)"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 371,
+										columnNumber: 19
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
+										id: "report-landmark",
+										type: "text",
+										value: landmarkNote,
+										onChange: (e) => setLandmarkNote(e.target.value),
+										placeholder: "e.g., Near 2nd floor stairs or Gate 1",
+										className: "w-full px-3.5 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 374,
+										columnNumber: 19
+									}, this)] }, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 370,
+										columnNumber: 17
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 351,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+										htmlFor: "report-date",
+										className: "block text-xs font-medium text-slate-300 mb-1.5",
+										children: "Date of Incident"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 387,
+										columnNumber: 19
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
+										id: "report-date",
+										type: "date",
+										required: true,
+										max: todayStr,
+										value: incidentDate,
+										onChange: (e) => handleDateChange(e.target.value),
+										onClick: (e) => {
+											try {
+												e.currentTarget.showPicker?.();
+											} catch {}
+										},
+										className: "w-full px-3.5 py-2 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white focus:outline-none focus:border-fuchsia-400 cursor-pointer"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 390,
+										columnNumber: 19
+									}, this)] }, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 386,
+										columnNumber: 17
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+										htmlFor: "report-time",
+										className: "block text-xs font-medium text-slate-300 mb-1.5",
+										children: "Time of Incident"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 401,
+										columnNumber: 19
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Time12HourPicker, {
+										id: "report-time",
+										value24: incidentTime,
+										incidentDate,
+										onChange24: setIncidentTime
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 404,
+										columnNumber: 19
+									}, this)] }, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 400,
+										columnNumber: 17
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 385,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+										htmlFor: "report-desc",
+										className: "block text-xs font-medium text-slate-300 mb-1.5",
+										children: "Description"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 417,
+										columnNumber: 17
+									}, this),
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("textarea", {
+										id: "report-desc",
+										required: true,
+										rows: 4,
+										value: description,
+										onChange: (e) => setDescription(e.target.value),
+										placeholder: "Describe what happened or what unsafe condition you observed. Names and phone numbers are automatically masked in public posts.",
+										className: "w-full px-3.5 py-2.5 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 420,
 										columnNumber: 17
 									}, this),
 									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-										className: "text-xs text-slate-300",
-										children: "No account or personal identity is required to submit a report."
+										className: "text-[11px] text-slate-400 mt-1",
+										children: "Provide factual details. Avoid including names or personal identifying information."
 									}, void 0, false, {
 										fileName: _jsxFileName$3,
-										lineNumber: 481,
-										columnNumber: 17
-									}, this),
-									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
-										className: "flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer pt-1",
-										children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
-											type: "checkbox",
-											checked: confirmedAccuracy,
-											onChange: (e) => setConfirmedAccuracy(e.target.checked),
-											className: "mt-0.5 accent-fuchsia-500"
-										}, void 0, false, {
-											fileName: _jsxFileName$3,
-											lineNumber: 485,
-											columnNumber: 19
-										}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "I confirm that the information provided is accurate to the best of my knowledge." }, void 0, false, {
-											fileName: _jsxFileName$3,
-											lineNumber: 491,
-											columnNumber: 19
-										}, this)]
-									}, void 0, true, {
-										fileName: _jsxFileName$3,
-										lineNumber: 484,
+										lineNumber: 429,
 										columnNumber: 17
 									}, this)
-								]
-							}, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 476,
-								columnNumber: 15
-							}, this)
-						]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 331,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "flex items-center justify-end gap-3 pt-2",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-							type: "button",
-							onClick: handleResetAndClose,
-							className: "px-4 py-2.5 rounded-lg bg-white/8 hover:bg-white/12 text-xs font-medium text-slate-200 cursor-pointer",
-							children: "Cancel"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 499,
-							columnNumber: 15
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-							type: "submit",
-							className: "px-5 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white cursor-pointer",
-							children: "Submit Report"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 506,
-							columnNumber: 15
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 498,
-						columnNumber: 13
-					}, this)
-				]
-			}, void 0, true, {
-				fileName: _jsxFileName$3,
-				lineNumber: 249,
-				columnNumber: 11
-			}, this) : step === "confirm" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "p-6 sm:p-8 space-y-6",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
-							className: "font-display text-xl font-bold text-white",
-							children: "Ready to Submit a Report?"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 517,
-							columnNumber: 15
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-sm text-slate-300 leading-relaxed",
-							children: "Please make sure all the information you have provided is accurate and complete before submitting. Your identity remains anonymous. Your report will be processed according to AIRRS privacy and review procedures."
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 520,
-							columnNumber: 15
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 516,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "rounded-xl bg-[#0B0E17] border border-white/10 p-4 space-y-2 text-xs",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-									className: "text-slate-400",
-									children: "Type & Category"
+								] }, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 416,
+									columnNumber: 15
+								}, this),
+								reportType === ReportType.INCIDENT ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+									htmlFor: "report-offender-notes",
+									className: "block text-xs font-medium text-slate-300 mb-1.5",
+									children: "Private Authority Notes (Optional — never shown on public feed)"
 								}, void 0, false, {
 									fileName: _jsxFileName$3,
-									lineNumber: 529,
+									lineNumber: 436,
+									columnNumber: 19
+								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
+									id: "report-offender-notes",
+									type: "text",
+									value: offenderNotes,
+									onChange: (e) => setOffenderNotes(e.target.value),
+									placeholder: "Optional clothing or direction details visible only to reviewing authorities...",
+									className: "w-full px-3.5 py-2 rounded-lg bg-[#0A0D14] border border-white/12 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 439,
+									columnNumber: 19
+								}, this)] }, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 435,
 									columnNumber: 17
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-									className: "text-white font-medium",
+								}, this) : null,
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "rounded-xl bg-[#0C0F18] border border-white/10 p-4 space-y-2",
 									children: [
-										reportType === ReportType.INCIDENT ? "Incident" : "Hazard",
-										" · ",
-										category
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+												className: "text-xs font-semibold text-slate-200 flex items-center gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(FileUp, {
+													className: "w-4 h-4 text-fuchsia-300",
+													"aria-hidden": "true"
+												}, void 0, false, {
+													fileName: _jsxFileName$3,
+													lineNumber: 454,
+													columnNumber: 21
+												}, this), "Supporting Evidence (Optional)"]
+											}, void 0, true, {
+												fileName: _jsxFileName$3,
+												lineNumber: 453,
+												columnNumber: 19
+											}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+												className: "text-[11px] text-slate-400",
+												children: "Visible to authorized authorities only"
+											}, void 0, false, {
+												fileName: _jsxFileName$3,
+												lineNumber: 457,
+												columnNumber: 19
+											}, this)]
+										}, void 0, true, {
+											fileName: _jsxFileName$3,
+											lineNumber: 452,
+											columnNumber: 17
+										}, this),
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
+											type: "file",
+											accept: "image/*,.pdf",
+											"aria-label": "Upload supporting evidence",
+											onChange: handleFileChange,
+											className: "block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-fuchsia-600/30 file:text-fuchsia-200 hover:file:bg-fuchsia-600/45 cursor-pointer"
+										}, void 0, false, {
+											fileName: _jsxFileName$3,
+											lineNumber: 461,
+											columnNumber: 17
+										}, this),
+										evidence ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+											className: "text-xs text-emerald-300",
+											children: [
+												"Attached: ",
+												evidence.fileName,
+												" (EXIF/location metadata stripped)"
+											]
+										}, void 0, true, {
+											fileName: _jsxFileName$3,
+											lineNumber: 469,
+											columnNumber: 19
+										}, this) : null
 									]
 								}, void 0, true, {
 									fileName: _jsxFileName$3,
-									lineNumber: 530,
-									columnNumber: 17
-								}, this)]
-							}, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 528,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-									className: "text-slate-400",
-									children: "Location"
-								}, void 0, false, {
+									lineNumber: 451,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "rounded-xl bg-[#1A1228] border border-fuchsia-400/20 p-4 space-y-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+												className: "flex items-center gap-2 text-xs font-semibold text-fuchsia-200",
+												children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Lock, {
+													className: "w-3.5 h-3.5",
+													"aria-hidden": "true"
+												}, void 0, false, {
+													fileName: _jsxFileName$3,
+													lineNumber: 478,
+													columnNumber: 19
+												}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Anonymous Reporting & Confirmation" }, void 0, false, {
+													fileName: _jsxFileName$3,
+													lineNumber: 479,
+													columnNumber: 19
+												}, this)]
+											}, void 0, true, {
+												fileName: _jsxFileName$3,
+												lineNumber: 477,
+												columnNumber: 17
+											}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+												className: "text-[11px] font-semibold text-rose-400",
+												children: "*Required"
+											}, void 0, false, {}, this)]
+										}, void 0, true, {}, this),
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+											className: "text-xs text-slate-300",
+											children: "No account or personal identity is required to submit a report."
+										}, void 0, false, {
+											fileName: _jsxFileName$3,
+											lineNumber: 481,
+											columnNumber: 17
+										}, this),
+										/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("label", {
+											className: "flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer pt-1 leading-relaxed",
+											children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("input", {
+												type: "checkbox",
+												checked: confirmedAccuracy,
+												onChange: (e) => {
+													setConfirmedAccuracy(e.target.checked);
+													if (e.target.checked) setConfirmError(null);
+												},
+												className: "mt-0.5 accent-fuchsia-500 shrink-0"
+											}, void 0, false, {
+												fileName: _jsxFileName$3,
+												lineNumber: 485,
+												columnNumber: 19
+											}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+												children: [
+													"I confirm that the information provided is accurate to the best of my knowledge, and I have read and agree to the ",
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+														type: "button",
+														onClick: (e) => {
+															e.preventDefault();
+															e.stopPropagation();
+															onOpenProcedures?.();
+														},
+														className: "text-fuchsia-300 hover:text-fuchsia-200 hover:underline font-medium cursor-pointer focus:outline-none",
+														children: "AIRRS Privacy and Review Procedures"
+													}, void 0, false, {}, this),
+													". ",
+													/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+														className: "text-rose-400 font-semibold",
+														"aria-hidden": "true",
+														children: "*"
+													}, void 0, false, {}, this)
+												]
+											}, void 0, true, {
+												fileName: _jsxFileName$3,
+												lineNumber: 491,
+												columnNumber: 19
+											}, this)]
+										}, void 0, true, {
+											fileName: _jsxFileName$3,
+											lineNumber: 484,
+											columnNumber: 17
+										}, this),
+										confirmError ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+											role: "alert",
+											className: "text-xs text-rose-300 font-medium pt-0.5",
+											children: confirmError
+										}, void 0, false, {}, this) : null
+									]
+								}, void 0, true, {
 									fileName: _jsxFileName$3,
-									lineNumber: 535,
-									columnNumber: 17
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-									className: "text-white font-medium",
-									children: location
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 536,
-									columnNumber: 17
-								}, this)]
-							}, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 534,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-									className: "text-slate-400",
-									children: "Title"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 539,
-									columnNumber: 17
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
-									className: "text-white font-medium truncate max-w-xs",
-									children: title
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 540,
-									columnNumber: 17
-								}, this)]
-							}, void 0, true, {
-								fileName: _jsxFileName$3,
-								lineNumber: 538,
-								columnNumber: 15
-							}, this)
-						]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 527,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "flex flex-wrap items-center justify-end gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-							type: "button",
-							onClick: () => setStep("form"),
-							disabled: submitting,
-							className: "px-4 py-2.5 rounded-lg bg-white/8 hover:bg-white/12 text-xs font-medium text-slate-200 cursor-pointer",
-							children: "Go Back and Review"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 545,
-							columnNumber: 15
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-							type: "button",
-							onClick: handleConfirmSubmit,
-							disabled: submitting,
-							className: "px-5 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50",
-							children: submitting ? "Submitting..." : "Confirm & Submit Report"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 553,
-							columnNumber: 15
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 544,
-						columnNumber: 13
-					}, this)
-				]
-			}, void 0, true, {
-				fileName: _jsxFileName$3,
-				lineNumber: 515,
-				columnNumber: 11
-			}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-				className: "p-6 sm:p-8 text-center space-y-5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto",
-						children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(CircleCheck, {
-							className: "w-6 h-6 text-emerald-300",
-							"aria-hidden": "true"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 566,
-							columnNumber: 15
-						}, this)
-					}, void 0, false, {
-						fileName: _jsxFileName$3,
-						lineNumber: 565,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
-							className: "font-display text-2xl font-bold text-white",
-							children: "Report Submitted Successfully!"
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 570,
-							columnNumber: 15
-						}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-							className: "text-sm text-slate-300 max-w-md mx-auto",
-							children: "Thank you for speaking up. Your report has been received and will be processed by the appropriate authorities."
-						}, void 0, false, {
-							fileName: _jsxFileName$3,
-							lineNumber: 573,
-							columnNumber: 15
-						}, this)]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 569,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "rounded-xl bg-[#0A0D14] border border-fuchsia-400/35 p-5 max-w-sm mx-auto space-y-3",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-								className: "text-xs text-slate-400",
-								children: "Your report tracking code"
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 580,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
-								"data-testid": "generated-tracking-code",
-								className: "font-mono text-2xl font-bold tracking-wider text-fuchsia-300 tabular-nums",
-								children: trackingCode
-							}, void 0, false, {
-								fileName: _jsxFileName$3,
-								lineNumber: 581,
-								columnNumber: 15
-							}, this),
-							/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-								type: "button",
-								onClick: handleCopyCode,
-								className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer",
-								children: copied ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Check, {
-									className: "w-3.5 h-3.5 text-emerald-300",
-									"aria-hidden": "true"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 594,
-									columnNumber: 21
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Copied Tracking Code" }, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 595,
-									columnNumber: 21
-								}, this)] }, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 593,
-									columnNumber: 19
-								}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Copy, {
-									className: "w-3.5 h-3.5",
-									"aria-hidden": "true"
-								}, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 599,
-									columnNumber: 21
-								}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Copy Tracking Code" }, void 0, false, {
-									fileName: _jsxFileName$3,
-									lineNumber: 600,
-									columnNumber: 21
-								}, this)] }, void 0, true, {
-									fileName: _jsxFileName$3,
-									lineNumber: 598,
-									columnNumber: 19
+									lineNumber: 476,
+									columnNumber: 15
 								}, this)
+							]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 331,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "flex items-center justify-end gap-3 pt-2",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+								type: "button",
+								onClick: handleResetAndClose,
+								className: "px-4 py-2.5 rounded-lg bg-white/8 hover:bg-white/12 text-xs font-medium text-slate-200 cursor-pointer",
+								children: "Cancel"
 							}, void 0, false, {
 								fileName: _jsxFileName$3,
-								lineNumber: 587,
+								lineNumber: 499,
+								columnNumber: 15
+							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+								className: confirmedAccuracy ? "inline-block" : "inline-block cursor-not-allowed",
+								onClick: () => {
+									if (!confirmedAccuracy) setConfirmError("Please confirm and accept the AIRRS Privacy and Review Procedures to submit.");
+								},
+								children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "submit",
+									disabled: !confirmedAccuracy,
+									className: "px-5 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:hover:bg-fuchsia-600",
+									children: "Submit Report"
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 506,
+									columnNumber: 15
+								}, this)
+							}, void 0, false, {}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 498,
+							columnNumber: 13
+						}, this)
+					]
+				}, void 0, true, {
+					fileName: _jsxFileName$3,
+					lineNumber: 249,
+					columnNumber: 11
+				}, this) : step === "confirm" ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "p-6 sm:p-8 space-y-6",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
+								className: "font-display text-xl font-bold text-white",
+								children: "Ready to Submit a Report?"
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 517,
+								columnNumber: 15
+							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+								className: "text-sm text-slate-300 leading-relaxed",
+								children: [
+									"Please make sure all the information you have provided is accurate and complete before submitting. Your identity remains anonymous. Your report will be processed according to ",
+									/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+										type: "button",
+										onClick: () => onOpenProcedures?.(),
+										className: "text-fuchsia-300 hover:text-fuchsia-200 hover:underline font-medium cursor-pointer focus:outline-none",
+										children: "AIRRS Privacy and Review Procedures"
+									}, void 0, false, {}, this),
+									"."
+								]
+							}, void 0, true, {
+								fileName: _jsxFileName$3,
+								lineNumber: 520,
+								columnNumber: 15
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 516,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "rounded-xl bg-[#0B0E17] border border-white/10 p-4 space-y-2 text-xs",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-slate-400",
+										children: "Type & Category"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 529,
+										columnNumber: 17
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-white font-medium",
+										children: [
+											reportType === ReportType.INCIDENT ? "Incident" : "Hazard",
+											" · ",
+											category
+										]
+									}, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 530,
+										columnNumber: 17
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 528,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-slate-400",
+										children: "Location"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 535,
+										columnNumber: 17
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-white font-medium",
+										children: location
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 536,
+										columnNumber: 17
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 534,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-slate-400",
+										children: "Date & Time"
+									}, void 0, false, {}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-white font-medium font-mono tabular-nums",
+										children: [
+											incidentDate,
+											" · ",
+											formatIncidentTime12Hour(incidentTime)
+										]
+									}, void 0, true, {}, this)]
+								}, void 0, true, {}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-slate-400",
+										children: "Title"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 539,
+										columnNumber: 17
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", {
+										className: "text-white font-medium truncate max-w-xs",
+										children: title
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 540,
+										columnNumber: 17
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName$3,
+									lineNumber: 538,
+									columnNumber: 15
+								}, this)
+							]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 527,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "flex flex-wrap items-center justify-end gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+								type: "button",
+								onClick: () => setStep("form"),
+								disabled: submitting,
+								className: "px-4 py-2.5 rounded-lg bg-white/8 hover:bg-white/12 text-xs font-medium text-slate-200 cursor-pointer",
+								children: "Go Back and Review"
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 545,
+								columnNumber: 15
+							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+								type: "button",
+								onClick: handleConfirmSubmit,
+								disabled: submitting,
+								className: "px-5 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50",
+								children: submitting ? "Submitting..." : "Confirm & Submit Report"
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 553,
+								columnNumber: 15
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 544,
+							columnNumber: 13
+						}, this)
+					]
+				}, void 0, true, {
+					fileName: _jsxFileName$3,
+					lineNumber: 515,
+					columnNumber: 11
+				}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+					className: "p-6 sm:p-8 text-center space-y-5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto",
+							children: /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(CircleCheck, {
+								className: "w-6 h-6 text-emerald-300",
+								"aria-hidden": "true"
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 566,
 								columnNumber: 15
 							}, this)
-						]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 579,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
-						className: "rounded-lg bg-amber-950/35 border border-amber-500/30 p-3.5 text-xs text-amber-200 max-w-md mx-auto",
-						children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("strong", { children: "Important Reminder:" }, void 0, false, {
+						}, void 0, false, {
 							fileName: _jsxFileName$3,
-							lineNumber: 607,
-							columnNumber: 15
-						}, this), " Save your tracking code somewhere safe. You will need it to check the status and progress of your report. Only a cryptographic hash is stored, so it cannot be retrieved once you exit."]
-					}, void 0, true, {
-						fileName: _jsxFileName$3,
-						lineNumber: 606,
-						columnNumber: 13
-					}, this),
-					/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
-						type: "button",
-						onClick: handleResetAndClose,
-						className: "px-6 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-sm font-semibold text-white cursor-pointer",
-						children: "Done"
-					}, void 0, false, {
-						fileName: _jsxFileName$3,
-						lineNumber: 612,
-						columnNumber: 13
-					}, this)
-				]
+							lineNumber: 565,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("h3", {
+								className: "font-display text-2xl font-bold text-white",
+								children: "Report Submitted Successfully!"
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 570,
+								columnNumber: 15
+							}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+								className: "text-sm text-slate-300 max-w-md mx-auto",
+								children: "Thank you for speaking up. Your report has been received and will be processed by the appropriate authorities."
+							}, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 573,
+								columnNumber: 15
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 569,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "rounded-xl bg-[#0A0D14] border border-fuchsia-400/35 p-5 max-w-sm mx-auto space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+									className: "text-xs text-slate-400",
+									children: "Your report tracking code"
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 580,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("p", {
+									"data-testid": "generated-tracking-code",
+									className: "font-mono text-2xl font-bold tracking-wider text-fuchsia-300 tabular-nums",
+									children: trackingCode
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 581,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+									type: "button",
+									onClick: handleCopyCode,
+									className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer",
+									children: copied ? /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Check, {
+										className: "w-3.5 h-3.5 text-emerald-300",
+										"aria-hidden": "true"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 594,
+										columnNumber: 21
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Copied Tracking Code" }, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 595,
+										columnNumber: 21
+									}, this)] }, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 593,
+										columnNumber: 19
+									}, this) : /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(import_jsx_dev_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(Copy, {
+										className: "w-3.5 h-3.5",
+										"aria-hidden": "true"
+									}, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 599,
+										columnNumber: 21
+									}, this), /* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("span", { children: "Copy Tracking Code" }, void 0, false, {
+										fileName: _jsxFileName$3,
+										lineNumber: 600,
+										columnNumber: 21
+									}, this)] }, void 0, true, {
+										fileName: _jsxFileName$3,
+										lineNumber: 598,
+										columnNumber: 19
+									}, this)
+								}, void 0, false, {
+									fileName: _jsxFileName$3,
+									lineNumber: 587,
+									columnNumber: 15
+								}, this)
+							]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 579,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("div", {
+							className: "rounded-lg bg-amber-950/35 border border-amber-500/30 p-3.5 text-xs text-amber-200 max-w-md mx-auto",
+							children: [/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("strong", { children: "Important Reminder:" }, void 0, false, {
+								fileName: _jsxFileName$3,
+								lineNumber: 607,
+								columnNumber: 15
+							}, this), " Save your tracking code somewhere safe. You will need it to check the status and progress of your report. Only a cryptographic hash is stored, so it cannot be retrieved once you exit."]
+						}, void 0, true, {
+							fileName: _jsxFileName$3,
+							lineNumber: 606,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)("button", {
+							type: "button",
+							onClick: handleResetAndClose,
+							className: "px-6 py-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-sm font-semibold text-white cursor-pointer",
+							children: "Done"
+						}, void 0, false, {
+							fileName: _jsxFileName$3,
+							lineNumber: 612,
+							columnNumber: 13
+						}, this)
+					]
+				}, void 0, true, {
+					fileName: _jsxFileName$3,
+					lineNumber: 564,
+					columnNumber: 11
+				}, this)]
 			}, void 0, true, {
 				fileName: _jsxFileName$3,
-				lineNumber: 564,
-				columnNumber: 11
-			}, this)]
-		}, void 0, true, {
+				lineNumber: 227,
+				columnNumber: 7
+			}, this)
+		}, void 0, false, {
 			fileName: _jsxFileName$3,
-			lineNumber: 227,
-			columnNumber: 7
-		}, this)
-	}, void 0, false, {
-		fileName: _jsxFileName$3,
-		lineNumber: 221,
-		columnNumber: 5
-	}, this);
+			lineNumber: 221,
+			columnNumber: 5
+		}, this);
 }
 // src/TrackReportView.tsx
 var _jsxFileName$2 = "/app/applet/src/TrackReportView.tsx";
@@ -27650,7 +28360,10 @@ function App() {
 	const [safetyHubTab, setSafetyHubTab] = (0, import_react.useState)("tips");
 	const [user, setUser] = (0, import_react.useState)(null);
 	const [submitModalOpen, setSubmitModalOpen] = (0, import_react.useState)(false);
+	const [proceduresOpen, setProceduresOpen] = (0, import_react.useState)(false);
 	const [loginModalOpen, setLoginModalOpen] = (0, import_react.useState)(false);
+	const handleOpenProcedures = (0, import_react.useCallback)(() => setProceduresOpen(true), []);
+	const handleCloseProcedures = (0, import_react.useCallback)(() => setProceduresOpen(false), []);
 	const [reports, setReports] = (0, import_react.useState)([]);
 	const [feedLoading, setFeedLoading] = (0, import_react.useState)(true);
 	const [feedError, setFeedError] = (0, import_react.useState)(null);
@@ -27821,7 +28534,8 @@ function App() {
 								behavior: "smooth"
 							});
 						},
-						onOpenSafetySection: (sec) => handleOpenSafetySection(sec)
+						onOpenSafetySection: (sec) => handleOpenSafetySection(sec),
+						onOpenProcedures: handleOpenProcedures
 					}, void 0, false, {
 						fileName: _jsxFileName$1,
 						lineNumber: 189,
@@ -27842,7 +28556,8 @@ function App() {
 				onClose: () => setSubmitModalOpen(false),
 				onSubmitted: (newReport) => {
 					setReports((prev) => [newReport, ...prev]);
-				}
+				},
+				onOpenProcedures: handleOpenProcedures
 			}, void 0, false, {
 				fileName: _jsxFileName$1,
 				lineNumber: 202,
@@ -27856,7 +28571,11 @@ function App() {
 				fileName: _jsxFileName$1,
 				lineNumber: 210,
 				columnNumber: 7
-			}, this)
+			}, this),
+			/* @__PURE__ */ (0, import_jsx_dev_runtime.jsxDEV)(PrivacyProceduresModal, {
+				open: proceduresOpen,
+				onClose: handleCloseProcedures
+			}, void 0, false, {}, this)
 		]
 	}, void 0, true, {
 		fileName: _jsxFileName$1,
