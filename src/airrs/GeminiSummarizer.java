@@ -29,7 +29,7 @@ public class GeminiSummarizer implements Summarizer {
 
         String model = System.getenv("GEMINI_MODEL");
         if (model == null || model.isBlank()) {
-            model = "gemini-2.5-flash";
+            model = "gemini-3.5-flash-lite";
         }
 
         try {

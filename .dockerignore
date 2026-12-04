@@ -1,0 +1,4 @@
+out/
+.git/
+node_modules/
+.env
