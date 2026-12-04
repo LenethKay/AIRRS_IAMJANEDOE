@@ -74,7 +74,7 @@ To design and build an object-oriented incident reporting and response web appli
 # Instructions for Running the Program
 
 ### Java Web Application Edition (JDK 17+, Zero Dependencies)
-Runs the entire pure-JDK OOP backend (`java-app/src/airrs/*.java`) and serves the REST-connected React UI (`java-app/web/`) using only standard JDK 17+ (`javac` and `java`). See [`java-app/README.md`](java-app/README.md) for environment options.
+Runs the entire pure-JDK OOP backend (`java-app/src/airrs/*.java`) and serves the REST-connected React UI (`java-app/web/`) using only standard JDK 17+ (`javac` and `java`).
 1. **Compile all Java sources** (macOS/Linux):
    ```bash
    mkdir -p java-app/out
