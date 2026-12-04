@@ -104,3 +104,11 @@ Per Section IX of the Project Proposal:
 6. **Predefined Location Selection**: No GPS geolocation tracking; locations are selected from curated BatStateU Alangilan & Batangas City areas (`PREDEFINED_LOCATIONS`).
 7. **Prototype Evidence Handling**: Evidence attachment metadata stripping is demonstrated on uploaded filenames/metadata summaries without external cloud blob storage.
 8. **No Public Comment Threads**: Reports cannot be replied to publicly to avoid harassment or dogpiling; readers interact only via `Heard` corroborations or flagging for Admin review.
+
+---
+
+# Future Improvements
+- **Direct Institutional Webhooks**: Integrate live BatStateU Security, GAD Office, and Barangay VAW Desk notification queues alongside immutable audit logs.
+- **Encrypted Relational / Cloud Storage**: Upgrade JSON file persistence to encrypted PostgreSQL or Cloud Firestore with end-to-end encrypted binary evidence uploads.
+- **Bilingual Localization (Filipino / English)**: Provide full Tagalog & English UI and Safety Hub translations for wider Batangas community accessibility.
+- **Accessibility & Mobile PWA Support**: Installable Progressive Web App offline draft queueing for low-connectivity areas.
