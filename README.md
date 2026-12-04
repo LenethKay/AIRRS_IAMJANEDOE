@@ -46,3 +46,10 @@ To design and build an object-oriented incident reporting and response web appli
 - **Insights & 2D Hotspot Matrix**: Highlights active 30-day recurrence clusters, top hotspot locations, category distribution, and an interactive Place × Category matrix (`number[][]`).
 - **Role-Based Authority & Admin Consoles**: HMAC-signed bearer token authentication, jurisdiction-based routing, priority queue (`threatLevel` → `corroborations` → `createdAt`).
 - **Safety Hub & Persistent Emergency Banner**: Always-visible `911` / `177` / `0919 777 7377` banner plus offline-ready guides (`Safety Tips`, `After an Incident`, `Know Your Rights — RA 11313`, `Myths & Facts`, `Support & Hotlines`).
+
+---
+
+# Technologies Used
+- **Language**: Java - Pure JDK 17+ (`com.sun.net.httpserver.HttpServer`, `java.net.http.HttpClient`, PBKDF2-HMAC-SHA256, HMAC-SHA256, SHA-256, dependency-free JSON parser/serializer, persistent `data/airrs-java-store.json`) serving the built React UI from `java-app/web/`
+- **Frontend UI**: React 19, Vite 8, Tailwind CSS v4, Lucide Icons, Motion
+- **Backend API & Persistence**: Node.js, Express 4, `tsx`, JSON store (`data/airrs-store.json`), Web/Node SHA-256 & HMAC-SHA256 authentication
