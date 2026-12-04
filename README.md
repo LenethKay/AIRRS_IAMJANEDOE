@@ -53,3 +53,18 @@ To design and build an object-oriented incident reporting and response web appli
 - **Language**: Java - Pure JDK 17+ (`com.sun.net.httpserver.HttpServer`, `java.net.http.HttpClient`, PBKDF2-HMAC-SHA256, HMAC-SHA256, SHA-256, dependency-free JSON parser/serializer, persistent `data/airrs-java-store.json`) serving the built React UI from `java-app/web/`
 - **Frontend UI**: React 19, Vite 8, Tailwind CSS v4, Lucide Icons, Motion
 - **Backend API & Persistence**: Node.js, Express 4, `tsx`, JSON store (`data/airrs-store.json`), Web/Node SHA-256 & HMAC-SHA256 authentication
+
+---
+
+# OOP Concepts Demonstrated
+
+| OOP Principle | How It Is Applied in `src/` & `java-app/src/airrs/` |
+|---|---|
+| **Classes & Objects** | Core domain models (`Report`, `IncidentReport`, `HazardReport`, `User`, `Authority`, `Admin`, `PrivacyFilter`, `PatternAnalyzer`, `ReportRepository`, `SafetyTip`) encapsulate data and domain behavior across both TypeScript (`src/`) and Java (`java-app/src/airrs/`). |
+| **Methods** | Domain actions live directly on objects: `Report.addCorroboration()`, `Report.removeCorroboration()`, `Report.flag()`, `Authority.updateStatus()`, `Authority.overrideThreatLevel()`, `Admin.reviewFlaggedPost()`, `PatternAnalyzer.detectClusters()`, `PrivacyFilter.sanitize()`. |
+| **Encapsulation** | Private fields (`#codeHash`/`codeHash`, `threatFactors`, `passwordHash`) prevent bypassing hashing, PII projection, or validation rules; mutations occur strictly via validated methods (`addCorroboration`, `removeCorroboration`, `updateStatus`, `overrideThreatLevel`). |
+| **Inheritance** | `IncidentReport` and `HazardReport` extend abstract `Report`; `Authority` and `Admin` extend abstract `User`. |
+| **Polymorphism** | Subclasses override `getBaseScore()`, `getCategory()`, `getAuthorityView()`, `getRole()`, and `toProfileDTO()`; `RuleBasedClassifier` implements `ThreatClassifier`, while `TemplateSummarizer` and `GeminiSummarizer` implement `Summarizer` interchangeably. |
+| **Abstraction** | Abstract base classes `Report` and `User` and interfaces `ThreatClassifier` and `Summarizer` hide classification and summary implementation details behind clean contracts. |
+| **Exception Handling** | Custom `AppException` hierarchy (`InvalidReportException` `400`, `ReportNotFoundException` `404`, `UnauthorizedAccessException` `403`) mapped cleanly to Express HTTP responses, Java `HttpServer` responses, and browser engine errors, plus try/catch fallback for AI/storage failures. |
+| **Arrays & Collections** | Typed `Report[]` / `List<Report>` collections, `Map<string, Report>` / `HashMap<String, Report>` (`codeIndex`) for O(1) hash lookup, `Map<string, Set<string>>` for per-session corroboration/flag deduplication and undo support, and a **2D `number[][]` / `int[][]` matrix** in `PatternAnalyzer.buildHotspotMatrix()` for Place × Category hotspots. |
