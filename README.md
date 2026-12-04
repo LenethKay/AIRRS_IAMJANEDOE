@@ -91,3 +91,16 @@ Runs the entire pure-JDK OOP backend (`java-app/src/airrs/*.java`) and serves th
 - **Normal User (No Login)**: Submit a report from the hero/sidebar to receive a one-time `AIR-2026-XXXXX` code, or test seeded codes `AIR-2026-00001` and `AIR-2026-00002` in **Track my Report**.
 - **Authority Login**: `campus.security`, `gad.office`, or `barangay.vaw` · Password: `AirrsAuthority!2026`
 - **Admin / Moderator Login**: `airrs.admin` · Password: `AirrsAdmin!2026`
+
+---
+
+# Known Limitations
+Per Section IX of the Project Proposal:
+1. **Simulated Authority Routing**: No live integration with PNP, Barangay, or official university systems yet; routing and case review are simulated via role-based demo accounts.
+2. **One-Way Anonymous Updates**: Officials cannot identify or directly contact reporters; communication happens strictly via public status notes fetched with the one-time tracking code.
+3. **Not an Emergency Dispatch Service**: AIRRS provides a visible emergency banner directing immediate life-safety threats to `911`, PNP `177`, and Aleng Pulis `0919 777 7377`.
+4. **No Reporter Identity Verification**: Post credibility relies on community `Heard` corroborations, reader flagging, and Authority/Admin moderation rather than identity checks.
+5. **Advisory AI Only**: Gemini pattern summarization is optional (`GEMINI_API_KEY`); no custom ML model is trained, AI never determines case outcomes automatically, and deterministic templates handle all fallback summaries.
+6. **Predefined Location Selection**: No GPS geolocation tracking; locations are selected from curated BatStateU Alangilan & Batangas City areas (`PREDEFINED_LOCATIONS`).
+7. **Prototype Evidence Handling**: Evidence attachment metadata stripping is demonstrated on uploaded filenames/metadata summaries without external cloud blob storage.
+8. **No Public Comment Threads**: Reports cannot be replied to publicly to avoid harassment or dogpiling; readers interact only via `Heard` corroborations or flagging for Admin review.
