@@ -10,3 +10,17 @@ An anonymous platform for reporting women’s safety concerns, using AI to ident
 
 # Problem Being Addressed
 Safety incidents especially gender-based street, campus, and online harassment, stalking, catcalling, and unlit or unmonitored environmental hazards frequently go unreported. People who experience or witness unsafe situations often stay silent out of fear of victim-blaming, retaliation, or dismissal, while isolated or undocumented reports hide recurring dangers in high-risk areas. Although Republic Act No. 11313 (the Safe Spaces Act) protects individuals across streets, schools, workplaces, and online spaces, communities lack a low-barrier, privacy-first bridge from experiencing a threat to coordinated, trackable action.
+
+---
+
+# Project Objectives
+### General Objective
+To design and build an object-oriented incident reporting and response web application that lets community members anonymously report incidents and hazards, detects recurring location-and-category patterns, and routes cases to responsible authorities so every report can be heard and acted upon.
+
+### Specific Objectives
+1. Allow anyone to submit an `Incident` or `Hazard` report with **zero account creation** and **no stored IP address, email, or reporter identity**.
+2. Protect privacy by masking phone numbers, emails, `@handles`, and personal names (`PrivacyFilter`) and persisting only a **SHA-256 hash** of the one-time tracking code.
+3. Assign each report an explainable `Level 1` (Low), `Level 2` (Medium), or `Level 3` (High) threat classification (`RuleBasedClassifier`) that authorities can audit or override with a logged reason.
+4. Detect recurring incidents (3 or more reports sharing place and category within 30 days) and build a **2D Place × Category hotspot matrix** (`PatternAnalyzer`).
+5. Provide role-based **Authority** and **Admin / Moderator** portals with validated state transitions, flagged-post moderation queues, and authority office management.
+6. Offer a static **Safety Hub** and persistent emergency banner (`911`, PNP `177`, Aleng Pulis `0919 777 7377`) with situational options, after-incident guidance, plain-language RA 11313 rights, and myths vs. facts.
