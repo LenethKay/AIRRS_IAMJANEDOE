@@ -68,3 +68,26 @@ To design and build an object-oriented incident reporting and response web appli
 | **Abstraction** | Abstract base classes `Report` and `User` and interfaces `ThreatClassifier` and `Summarizer` hide classification and summary implementation details behind clean contracts. |
 | **Exception Handling** | Custom `AppException` hierarchy (`InvalidReportException` `400`, `ReportNotFoundException` `404`, `UnauthorizedAccessException` `403`) mapped cleanly to Express HTTP responses, Java `HttpServer` responses, and browser engine errors, plus try/catch fallback for AI/storage failures. |
 | **Arrays & Collections** | Typed `Report[]` / `List<Report>` collections, `Map<string, Report>` / `HashMap<String, Report>` (`codeIndex`) for O(1) hash lookup, `Map<string, Set<string>>` for per-session corroboration/flag deduplication and undo support, and a **2D `number[][]` / `int[][]` matrix** in `PatternAnalyzer.buildHotspotMatrix()` for Place × Category hotspots. |
+
+---
+
+# Instructions for Running the Program
+
+### Java Web Application Edition (JDK 17+, Zero Dependencies)
+Runs the entire pure-JDK OOP backend (`java-app/src/airrs/*.java`) and serves the REST-connected React UI (`java-app/web/`) using only standard JDK 17+ (`javac` and `java`). See [`java-app/README.md`](java-app/README.md) for environment options.
+1. **Compile all Java sources** (macOS/Linux):
+   ```bash
+   mkdir -p java-app/out
+   javac -encoding UTF-8 -d java-app/out java-app/src/airrs/*.java
+   ```
+   *(On Windows PowerShell, use `New-Item -ItemType Directory -Force java-app/out | Out-Null` instead of `mkdir -p`.)*
+2. **Start the Java HTTP server** (defaults to port `8080`, configurable via `PORT`):
+   ```bash
+   java -cp java-app/out airrs.Main
+   ```
+3. **Open in browser**: Navigate to `http://localhost:8080`.
+
+### Demo Accounts & Tracking Codes
+- **Normal User (No Login)**: Submit a report from the hero/sidebar to receive a one-time `AIR-2026-XXXXX` code, or test seeded codes `AIR-2026-00001` and `AIR-2026-00002` in **Track my Report**.
+- **Authority Login**: `campus.security`, `gad.office`, or `barangay.vaw` · Password: `AirrsAuthority!2026`
+- **Admin / Moderator Login**: `airrs.admin` · Password: `AirrsAdmin!2026`
