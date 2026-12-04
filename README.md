@@ -35,3 +35,14 @@ To design and build an object-oriented incident reporting and response web appli
 | **Witnesses & Bystanders** | Report incidents they observed and strengthen community signal once per persistent anonymous session using **Heard** (or click again to undo an accidental tap). |
 | **Authorities** *(BSU Campus Security, GAD Office, Barangay VAW Desk)* | Sign in to review routed reports sorted by threat priority and corroborations, view private offender notes & metadata-stripped evidence, update case statuses, override threat levels, and generate pattern summaries. |
 | **Admin / Moderator** | Review **only** posts flagged by community readers, keep valid reports or remove false/harmful posts with an audit trail, and activate/suspend or create authority office accounts. |
+
+---
+
+# Main Features
+- **Anonymous Reporting & Privacy Filter**: No account required; `PrivacyFilter` masks phone numbers, email addresses, `@handles`, and honorific/named person references before public feed display.
+- **One-Time Tracking Code (`AIR-2026-XXXXX`)**: Displayed once upon submission; persisted strictly as a SHA-256 hash (`Map<string, Report>` `codeIndex`) so reporters can monitor statuses (`Received`, `Under Review`, `Action Taken`, `Resolved`, `Dismissed`) and read public authority notes.
+- **Explainable Threat Classification (Levels 1–3)**: Polymorphic `getBaseScore()`, keyword risk weights, transit/location bonuses, and 30-day recurrence boosts produce transparent threat factor breakdowns.
+- **Community Feed, Persistent “Heard” Corroboration & Undo, and Flagging**: Filter by search query, threat level, category, and place; add 1 **Heard** corroboration per persistent anonymous browser session (retained across reloads and reopens via `localStorage`), click an active button again to **Undo** (`Heard · Undo` / `DELETE /api/reports/:id/heard`), or flag suspicious posts into the Admin moderation queue.
+- **Insights & 2D Hotspot Matrix**: Highlights active 30-day recurrence clusters, top hotspot locations, category distribution, and an interactive Place × Category matrix (`number[][]`).
+- **Role-Based Authority & Admin Consoles**: HMAC-signed bearer token authentication, jurisdiction-based routing, priority queue (`threatLevel` → `corroborations` → `createdAt`).
+- **Safety Hub & Persistent Emergency Banner**: Always-visible `911` / `177` / `0919 777 7377` banner plus offline-ready guides (`Safety Tips`, `After an Incident`, `Know Your Rights — RA 11313`, `Myths & Facts`, `Support & Hotlines`).
