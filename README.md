@@ -1,4 +1,4 @@
-# I Am Jane Doe: Anonymous Incident Reporting and Response System
+# I Am Jane Doe: Anonymous Incident Reporting and Response System (AIRRS)
 An anonymous platform for reporting women’s safety concerns, using AI to identify patterns while protecting identities, and partnering with authorities to provide case updates through resolution.
 
 ---
@@ -24,3 +24,14 @@ To design and build an object-oriented incident reporting and response web appli
 4. Detect recurring incidents (3 or more reports sharing place and category within 30 days) and build a **2D Place × Category hotspot matrix** (`PatternAnalyzer`).
 5. Provide role-based **Authority** and **Admin / Moderator** portals with validated state transitions, flagged-post moderation queues, and authority office management.
 6. Offer a static **Safety Hub** and persistent emergency banner (`911`, PNP `177`, Aleng Pulis `0919 777 7377`) with situational options, after-incident guidance, plain-language RA 11313 rights, and myths vs. facts.
+
+---
+
+# Target Users
+| Target User | Role in AIRRS |
+|---|---|
+| **Women & Survivors** | Submit anonymous incident reports with no login, optionally include private offender notes for authorities only, and follow updates using a one-time tracking code. |
+| **Students & Community Members** | Report environmental hazards (poor lighting, unmonitored corridors, damaged walkways) and inspect hotspot insights before commuting. |
+| **Witnesses & Bystanders** | Report incidents they observed and strengthen community signal once per persistent anonymous session using **Heard** (or click again to undo an accidental tap). |
+| **Authorities** *(BSU Campus Security, GAD Office, Barangay VAW Desk)* | Sign in to review routed reports sorted by threat priority and corroborations, view private offender notes & metadata-stripped evidence, update case statuses, override threat levels, and generate pattern summaries. |
+| **Admin / Moderator** | Review **only** posts flagged by community readers, keep valid reports or remove false/harmful posts with an audit trail, and activate/suspend or create authority office accounts. |
