@@ -78,7 +78,7 @@ Runs the entire pure-JDK OOP backend (`java-app/src/airrs/*.java`) and serves th
 1. **Compile all Java sources** (macOS/Linux):
    ```bash
    mkdir -p java-app/out
-   javac -encoding UTF-8 -d java-app/out java-app/src/airrs/*.java
+   javac -encoding UTF-8 -d java-app/out src/airrs/*.java
    ```
    *(On Windows PowerShell, use `New-Item -ItemType Directory -Force java-app/out | Out-Null` instead of `mkdir -p`.)*
 2. **Start the Java HTTP server** (defaults to port `8080`, configurable via `PORT`):
