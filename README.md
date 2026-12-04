@@ -112,3 +112,10 @@ Per Section IX of the Project Proposal:
 - **Encrypted Relational / Cloud Storage**: Upgrade JSON file persistence to encrypted PostgreSQL or Cloud Firestore with end-to-end encrypted binary evidence uploads.
 - **Bilingual Localization (Filipino / English)**: Provide full Tagalog & English UI and Safety Hub translations for wider Batangas community accessibility.
 - **Accessibility & Mobile PWA Support**: Installable Progressive Web App offline draft queueing for low-connectivity areas.
+
+---
+
+# Project Contributors
+- **Gahiran, Vince Loren C.** (`25-06427` · `@vincegajiran800`)
+- **Mondragon, Leneth M.** (`25-07803` · `@LenethKay`)
+- **Ulitin, Justin B.** (`25-01076` · `@justinulitin`)
