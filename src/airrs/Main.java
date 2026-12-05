@@ -30,8 +30,9 @@ public class Main {
     private static final int MAX_BODY_BYTES = 4 * 1024 * 1024;
     private static final Set<String> REVOKED_TOKENS = ConcurrentHashMap.newKeySet();
 
-    private final ReportRepository repository = new ReportRepository();
-    private final GeminiSummarizer geminiSummarizer = new GeminiSummarizer();
+    private final Summarizer templateSummarizer = new TemplateSummarizer();
+    private final Summarizer advisorySummarizer = new GeminiSummarizer(templateSummarizer);
+    private final ReportRepository repository = new ReportRepository(advisorySummarizer, templateSummarizer);
     private final Path webRoot = resolveWebRoot();
 
     public static void main(String[] args) throws Exception {
@@ -303,11 +304,14 @@ public class Main {
             User user = requireAuth(exchange, UserRole.AUTHORITY);
             Map<String, Object> body = readJsonBody(exchange);
             String clusterId = JsonUtil.asString(body.get("clusterId"), "");
-            AirrsModels.SummaryResult result = repository.generatePatternAiSummary(
-                user,
-                clusterId,
-                geminiSummarizer
-            );
+            AirrsModels.SummaryResult result = repository.generatePatternAiSummary(user, clusterId);
+            sendJson(exchange, 200, result.toMap());
+            return;
+        }
+
+        if ("POST".equals(method) && "/api/authority/summary/overview".equals(path)) {
+            User user = requireAuth(exchange, UserRole.AUTHORITY);
+            AirrsModels.SummaryResult result = repository.generateOverviewSummary(user);
             sendJson(exchange, 200, result.toMap());
             return;
         }

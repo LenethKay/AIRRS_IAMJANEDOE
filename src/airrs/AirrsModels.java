@@ -121,6 +121,57 @@ public final class AirrsModels {
         }
     }
 
+    public static final class NamedCount {
+        public final String name;
+        public final int count;
+
+        public NamedCount(String name, int count) {
+            this.name = name;
+            this.count = count;
+        }
+    }
+
+    public static final class OverviewSummaryInput {
+        public final int windowDays;
+        public final int totalReports;
+        public final Map<String, Integer> threatLevelCounts;
+        public final Map<String, Integer> statusCounts;
+        public final int recurringClusterCount;
+        public final List<NamedCount> topLocations;
+        public final List<NamedCount> topCategories;
+        public final List<String> recentTitles;
+
+        public OverviewSummaryInput(
+            int windowDays,
+            int totalReports,
+            Map<String, Integer> threatLevelCounts,
+            Map<String, Integer> statusCounts,
+            int recurringClusterCount,
+            List<NamedCount> topLocations,
+            List<NamedCount> topCategories,
+            List<String> recentTitles
+        ) {
+            this.windowDays = windowDays;
+            this.totalReports = totalReports;
+            this.threatLevelCounts = threatLevelCounts != null
+                ? Map.copyOf(threatLevelCounts)
+                : Map.of();
+            this.statusCounts = statusCounts != null
+                ? Map.copyOf(statusCounts)
+                : Map.of();
+            this.recurringClusterCount = recurringClusterCount;
+            this.topLocations = topLocations != null
+                ? List.copyOf(topLocations)
+                : List.of();
+            this.topCategories = topCategories != null
+                ? List.copyOf(topCategories)
+                : List.of();
+            this.recentTitles = recentTitles != null
+                ? List.copyOf(recentTitles)
+                : List.of();
+        }
+    }
+
     public static final class SummaryResult {
         public final String text;
         public final String source;

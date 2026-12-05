@@ -16,15 +16,20 @@ import java.util.Set;
 public class PatternAnalyzer {
     private final int windowDays;
     private final int threshold;
-    private final TemplateSummarizer templateSummarizer = new TemplateSummarizer();
+    private final Summarizer clusterSummarizer;
 
     public PatternAnalyzer() {
-        this(30, 3);
+        this(30, 3, new TemplateSummarizer());
     }
 
     public PatternAnalyzer(int windowDays, int threshold) {
+        this(windowDays, threshold, new TemplateSummarizer());
+    }
+
+    public PatternAnalyzer(int windowDays, int threshold, Summarizer clusterSummarizer) {
         this.windowDays = windowDays;
         this.threshold = threshold;
+        this.clusterSummarizer = clusterSummarizer != null ? clusterSummarizer : new TemplateSummarizer();
     }
 
     public int getWindowDays() {
@@ -105,7 +110,7 @@ public class PatternAnalyzer {
                 reportIds.add(r.getId());
             }
 
-            AirrsModels.SummaryResult summaryResult = templateSummarizer.summarize(
+            AirrsModels.SummaryResult summaryResult = clusterSummarizer.summarize(
                 new AirrsModels.ClusterSummaryInput(
                     location,
                     category,

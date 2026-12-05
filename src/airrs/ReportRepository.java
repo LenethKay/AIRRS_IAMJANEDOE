@@ -49,17 +49,44 @@ public class ReportRepository {
     private final Map<String, User> users = new LinkedHashMap<>();
     private final List<AirrsModels.ModerationLogDTO> moderationLogs = new ArrayList<>();
 
+    private static final long AI_COOLDOWN_MS = 10_000L;
+
     private final PrivacyFilter privacyFilter = new PrivacyFilter();
     private final ThreatClassifier classifier = new RuleBasedClassifier();
-    private final PatternAnalyzer patternAnalyzer = new PatternAnalyzer(30, 3);
+    private final PatternAnalyzer patternAnalyzer;
+    private final Summarizer advisorySummarizer;
+    private final Map<String, Long> lastAiRequestMsByUser = new HashMap<>();
     private final Path storePath;
 
     public ReportRepository() {
-        this(true, resolveDefaultStorePath());
+        this(true, resolveDefaultStorePath(), new TemplateSummarizer(), new TemplateSummarizer());
+    }
+
+    public ReportRepository(Summarizer advisorySummarizer) {
+        this(true, resolveDefaultStorePath(), advisorySummarizer, new TemplateSummarizer());
+    }
+
+    public ReportRepository(Summarizer advisorySummarizer, Summarizer clusterSummarizer) {
+        this(true, resolveDefaultStorePath(), advisorySummarizer, clusterSummarizer);
     }
 
     public ReportRepository(boolean persistToDisk, Path customStorePath) {
+        this(persistToDisk, customStorePath, new TemplateSummarizer(), new TemplateSummarizer());
+    }
+
+    public ReportRepository(
+        boolean persistToDisk,
+        Path customStorePath,
+        Summarizer advisorySummarizer,
+        Summarizer clusterSummarizer
+    ) {
         this.storePath = persistToDisk ? customStorePath : null;
+        this.advisorySummarizer = advisorySummarizer != null ? advisorySummarizer : new TemplateSummarizer();
+        this.patternAnalyzer = new PatternAnalyzer(
+            30,
+            3,
+            clusterSummarizer != null ? clusterSummarizer : new TemplateSummarizer()
+        );
         seedUsers();
         boolean loaded = loadFromDisk();
         if (!loaded) {
@@ -1279,12 +1306,30 @@ public class ReportRepository {
         return report.getAuthorityView(recurrenceCount);
     }
 
-    public synchronized AirrsModels.SummaryResult generatePatternAiSummary(
+    public AirrsModels.SummaryResult generatePatternAiSummary(User user, String clusterId) {
+        return generatePatternAiSummary(user, clusterId, this.advisorySummarizer);
+    }
+
+    public AirrsModels.SummaryResult generatePatternAiSummary(
         User user,
         String clusterId,
-        GeminiSummarizer geminiSummarizer
+        Summarizer summarizer
     ) {
-        if (!user.hasPermission(UserRole.AUTHORITY)) {
+        AirrsModels.ClusterSummaryInput input = preparePatternSummaryInput(user, clusterId);
+        Summarizer activeSummarizer = summarizer != null ? summarizer : this.advisorySummarizer;
+        return activeSummarizer.summarize(input);
+    }
+
+    public AirrsModels.SummaryResult generateOverviewSummary(User user) {
+        AirrsModels.OverviewSummaryInput input = prepareOverviewSummaryInput(user);
+        return advisorySummarizer.summarizeOverview(input);
+    }
+
+    private synchronized AirrsModels.ClusterSummaryInput preparePatternSummaryInput(
+        User user,
+        String clusterId
+    ) {
+        if (user == null || !user.hasPermission(UserRole.AUTHORITY)) {
             throw new UnauthorizedAccessException("Authority role required.");
         }
         if (clusterId == null || clusterId.trim().isEmpty()) {
@@ -1293,8 +1338,12 @@ public class ReportRepository {
         String cleanId = clusterId.trim();
 
         List<Report> visible = new ArrayList<>();
+        Map<String, Report> visibleById = new HashMap<>();
         for (Report r : reports) {
-            if (!r.isHiddenFromFeed()) visible.add(r);
+            if (!r.isHiddenFromFeed()) {
+                visible.add(r);
+                visibleById.put(r.getId(), r);
+            }
         }
         AirrsModels.IncidentClusterDTO target = null;
         for (AirrsModels.IncidentClusterDTO c : patternAnalyzer.detectClusters(visible)) {
@@ -1307,21 +1356,124 @@ public class ReportRepository {
             throw new ReportNotFoundException("Cluster not found.");
         }
 
+        enforceAndRecordAiCooldown(user);
+
         List<String> titles = new ArrayList<>();
-        for (Report r : visible) {
-            if (target.reportIds.contains(r.getId())) {
-                titles.add(r.getTitle());
+        for (String reportId : target.reportIds) {
+            Report matched = visibleById.get(reportId);
+            if (matched != null) {
+                titles.add(matched.getTitle());
+                if (titles.size() >= 5) {
+                    break;
+                }
             }
         }
 
-        return geminiSummarizer.summarize(new AirrsModels.ClusterSummaryInput(
+        return new AirrsModels.ClusterSummaryInput(
             target.location,
             target.category,
             target.reportCount,
             target.windowDays,
             target.highestThreatLevel,
             titles
-        ));
+        );
+    }
+
+    private synchronized AirrsModels.OverviewSummaryInput prepareOverviewSummaryInput(User user) {
+        if (user == null || !user.hasPermission(UserRole.AUTHORITY)) {
+            throw new UnauthorizedAccessException("Authority role required.");
+        }
+
+        enforceAndRecordAiCooldown(user);
+
+        List<Report> windowReports = new ArrayList<>();
+        for (Report r : reports) {
+            if (!r.isHiddenFromFeed() && patternAnalyzer.isWithinWindow(r.getCreatedAt())) {
+                windowReports.add(r);
+            }
+        }
+
+        Map<String, Integer> threatLevelCounts = new LinkedHashMap<>();
+        threatLevelCounts.put(ThreatLevel.HIGH.getLabel(), 0);
+        threatLevelCounts.put(ThreatLevel.MEDIUM.getLabel(), 0);
+        threatLevelCounts.put(ThreatLevel.LOW.getLabel(), 0);
+
+        Map<String, Integer> statusCounts = new LinkedHashMap<>();
+        for (ReportStatus st : ReportStatus.values()) {
+            statusCounts.put(st.getLabel(), 0);
+        }
+
+        Map<String, Integer> locationCounts = new HashMap<>();
+        Map<String, Integer> categoryCounts = new HashMap<>();
+
+        for (Report r : windowReports) {
+            String threatKey = r.getThreatLevel().getLabel();
+            threatLevelCounts.put(threatKey, threatLevelCounts.getOrDefault(threatKey, 0) + 1);
+
+            String statusKey = r.getStatus().getLabel();
+            statusCounts.put(statusKey, statusCounts.getOrDefault(statusKey, 0) + 1);
+
+            locationCounts.put(r.getLocation(), locationCounts.getOrDefault(r.getLocation(), 0) + 1);
+            categoryCounts.put(r.getCategory(), categoryCounts.getOrDefault(r.getCategory(), 0) + 1);
+        }
+
+        int recurringClusterCount = patternAnalyzer.detectClusters(windowReports).size();
+        List<AirrsModels.NamedCount> topLocations = topNamedCounts(locationCounts, 3);
+        List<AirrsModels.NamedCount> topCategories = topNamedCounts(categoryCounts, 3);
+
+        List<Report> sortedNewest = new ArrayList<>(windowReports);
+        sortedNewest.sort((a, b) -> Long.compare(parseEpoch(b.getCreatedAt()), parseEpoch(a.getCreatedAt())));
+        List<String> recentTitles = new ArrayList<>();
+        for (Report r : sortedNewest) {
+            recentTitles.add(r.getTitle());
+            if (recentTitles.size() >= 5) {
+                break;
+            }
+        }
+
+        return new AirrsModels.OverviewSummaryInput(
+            patternAnalyzer.getWindowDays(),
+            windowReports.size(),
+            threatLevelCounts,
+            statusCounts,
+            recurringClusterCount,
+            topLocations,
+            topCategories,
+            recentTitles
+        );
+    }
+
+    private void enforceAndRecordAiCooldown(User user) {
+        String key = user.getUsername() != null && !user.getUsername().isBlank()
+            ? user.getUsername().trim().toLowerCase(Locale.ROOT)
+            : user.getId();
+        long now = System.currentTimeMillis();
+        Long lastMs = lastAiRequestMsByUser.get(key);
+        if (lastMs != null) {
+            long elapsed = now - lastMs;
+            if (elapsed < AI_COOLDOWN_MS) {
+                long waitSeconds = Math.max(1L, (AI_COOLDOWN_MS - elapsed + 999L) / 1000L);
+                throw new RateLimitException(
+                    "Please wait " + waitSeconds + " second" + (waitSeconds == 1 ? "" : "s")
+                        + " before requesting another AI summary."
+                );
+            }
+        }
+        lastAiRequestMsByUser.put(key, now);
+    }
+
+    private static List<AirrsModels.NamedCount> topNamedCounts(Map<String, Integer> counts, int limit) {
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(counts.entrySet());
+        entries.sort((a, b) -> {
+            int cmp = Integer.compare(b.getValue(), a.getValue());
+            return cmp != 0 ? cmp : a.getKey().compareToIgnoreCase(b.getKey());
+        });
+        List<AirrsModels.NamedCount> top = new ArrayList<>();
+        for (int i = 0; i < Math.min(limit, entries.size()); i++) {
+            Map.Entry<String, Integer> e = entries.get(i);
+            top.add(new AirrsModels.NamedCount(e.getKey(), e.getValue()));
+        }
+        return top;
     }
 
     public synchronized Map<String, Object> getAdminFlaggedQueue(User user) {
